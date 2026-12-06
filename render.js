@@ -1,5 +1,5 @@
-import {W,H,FLOOR,REGIONS,GARDENS} from './levels.js?v=20261206-4';
-import {heightOf,gateOpen,moverAt,powered} from './world.js?v=20261206-4';
+import {W,H,FLOOR,REGIONS,GARDENS} from './levels.js?v=20261206-5';
+import {heightOf,gateOpen,moverAt,powered} from './world.js?v=20261206-5';
 const TAU=Math.PI*2;
 const C={ink:'#305143',grass:'#7da75b',cream:'#fff9e7',fire:'#f48351',ice:'#63bed6'};
 const rnd=n=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};
@@ -106,12 +106,17 @@ function themedBackground(c,theme,index){const p=THEMES[theme],offset=(index%5-2
   for(let i=0;i<4;i++){const x=220+i*380;stroke(c,[[x,-320],[x,120+i%2*100]],'#adb8b16b',2);star(c,x,144+i%2*100,24,'#efdfad',5);}
  }
 }
-function texturedFace(c,s,theme,images){const wood=['workshop','hollow'].includes(theme),key=wood?'wood_planks':theme==='creek'||theme==='crystal'||theme==='sunset'?'rock_face':'mossy_rock',im=images['tex-'+key];if(!im?.naturalWidth)return false;
+function texturedFace(c,s,theme,images){const wood=['workshop','hollow'].includes(theme),key=wood?'wood_planks':theme==='creek'||theme==='crystal'||theme==='sunset'?'rock_face':'mossy_rock',im=images['tex-'+key];
+ // PNG dimensions arrive before the pixels finish loading. createPattern returns
+ // null during that interval; keep drawing the illustrated terrain until ready.
+ if(!im?.complete||!im.naturalWidth)return false;
+ const pattern=c.createPattern(im,'repeat');if(!pattern)return false;
+ pattern.setTransform(new DOMMatrix().scale(.44));
  const {x,y,w,h}=s,p=THEMES[theme];c.save();c.shadowColor='#1d272f66';c.shadowBlur=13;c.shadowOffsetY=9;rr(c,x,y,w,h,Math.min(10,h/3));c.fillStyle=p.shade;c.fill();c.restore();
- c.save();rr(c,x,y,w,h,Math.min(10,h/3));c.clip();const pattern=c.createPattern(im,'repeat');pattern.setTransform(new DOMMatrix().scale(.44));c.fillStyle=pattern;c.fillRect(x,y,w,h);
+ c.save();rr(c,x,y,w,h,Math.min(10,h/3));c.clip();c.fillStyle=pattern;c.fillRect(x,y,w,h);
  const shade=c.createLinearGradient(0,y,0,y+h);shade.addColorStop(0,'#131e2312');shade.addColorStop(.2,'#17212522');shade.addColorStop(1,'#101c2a99');c.fillStyle=shade;c.fillRect(x,y,w,h);if(['moon','crystal'].includes(theme)){c.fillStyle=theme==='moon'?'#8da2bd33':'#6872a74d';c.fillRect(x,y,w,h);}c.restore();
  // A receding top surface and dark side form a thick cutaway; the collision edge remains y.
- c.save();c.beginPath();c.moveTo(x,y+1);c.lineTo(x+12,y-16);c.lineTo(x+w-12,y-16);c.lineTo(x+w,y+1);c.closePath();c.clip();const topIm=images['tex-'+(wood?'wood_planks':theme==='forest'||theme==='garden'?'forest_floor':key)];if(topIm?.naturalWidth){const pat=c.createPattern(topIm,'repeat');pat.setTransform(new DOMMatrix().scale(.35,.17));c.fillStyle=pat;c.fillRect(x,y-18,w,23);}c.fillStyle='#e3edcc26';c.fillRect(x,y-18,w,23);c.restore();
+ c.save();c.beginPath();c.moveTo(x,y+1);c.lineTo(x+12,y-16);c.lineTo(x+w-12,y-16);c.lineTo(x+w,y+1);c.closePath();c.clip();const topIm=images['tex-'+(wood?'wood_planks':theme==='forest'||theme==='garden'?'forest_floor':key)];if(topIm?.complete&&topIm.naturalWidth){const pat=c.createPattern(topIm,'repeat');if(pat){pat.setTransform(new DOMMatrix().scale(.35,.17));c.fillStyle=pat;c.fillRect(x,y-18,w,23);}}c.fillStyle='#e3edcc26';c.fillRect(x,y-18,w,23);c.restore();
  stroke(c,[[x+2,y+1],[x+w-2,y+1]],wood?'#e3bd8299':'#d5ddc77a',2);stroke(c,[[x+w-3,y+4],[x+w-3,y+h-8]],'#17212e55',4);
  if(!wood&&h<90&&images['prop-rock']?.naturalWidth){const rock=images['prop-rock'];c.save();c.globalAlpha=.9;c.drawImage(rock,x+w-32,y+6,28,21);c.restore();}
  return true;

@@ -16,7 +16,7 @@ await fs.copyFile(path.join(out,'双子奇遇.html'),path.join(stage,'dist','双
 await fs.copyFile(path.join(out,'双子奇遇.html'),path.join(stage,'双子奇遇.html'));
 await fs.cp(path.join(out,'web'),path.join(stage,'dist','web'),{recursive:true});
 await fs.mkdir(path.join(stage,'screenshots'),{recursive:true});
-for(const file of ['browser-tests-all.json','delivery-tests.json','responsive-camera-tests.json','animation-tests.json','mobile-run-tests.json','deployed-github-tests.json','deployed-cloudflare-tests.json','chapter-art-sheet.jpg','character-animation-poses.png','character-animation.gif','home-desktop.png','home-portrait.png','play-desktop.png','play-phone.png','play-portrait.png','rabbit-desktop.png','map-desktop.png','adaptive-390x844.png','adaptive-844x390.png'])await fs.copyFile(path.join(root,'screenshots',file),path.join(stage,'screenshots',file));
+for(const file of ['loading-render-tests.json','loading-fixed-chromium.png','browser-tests-all.json','delivery-tests.json','responsive-camera-tests.json','animation-tests.json','mobile-run-tests.json','deployed-github-tests.json','deployed-cloudflare-tests.json','chapter-art-sheet.jpg','character-animation-poses.png','character-animation.gif','home-desktop.png','home-portrait.png','play-desktop.png','play-phone.png','play-portrait.png','rabbit-desktop.png','map-desktop.png','adaptive-390x844.png','adaptive-844x390.png'])await fs.copyFile(path.join(root,'screenshots',file),path.join(stage,'screenshots',file));
 await fs.writeFile(path.join(stage,'先看这里.txt'),`双子奇遇 · 家庭版 1.2
 
 电脑直接玩：双击本文件旁边的“双子奇遇.html”，用浏览器打开。

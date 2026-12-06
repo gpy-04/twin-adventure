@@ -1,0 +1,8 @@
+{
+  "passed": 2,
+  "url": "local slow PNG server",
+  "results": [
+    "chromium: partial PNG loading keeps loop alive, foreground pixels visible in both modes at desktop/portrait/landscape sizes",
+    "webkit: partial PNG loading keeps loop alive, foreground pixels visible in both modes at desktop/portrait/landscape sizes"
+  ]
+}

@@ -2,6 +2,14 @@
 
 测试日期：2026 年 12 月 6 日。版本：1.2。测试对象包括当前源码、静态网站与重新构建的单文件 HTML。
 
+## 慢速贴图加载导致空场景的修复
+
+模块 20261206-5 / 缓存 v11 修复了 PNG 只有尺寸、像素仍未下载完整时 createPattern 返回 null 导致绘制循环中断的问题。地面贴图必须 complete 且存在有效 pattern 才使用，否则先绘制原插画地形。存档结构和关卡版本保持不变。
+
+新增 tests/loading-render.mjs 使用真实 HTTP 分段传输 PNG，刻意暂停后半段。旧版在相同条件下停止游戏循环，回归断言失败；修复后 Chromium、WebKit 均通过。纹理加载完成后，额外比较有 / 无人物的实际前景像素，覆盖双人模式、兔宝模式、2558×1252 桌面和手机横竖屏。修复截图为 screenshots/loading-fixed-chromium.png。
+
+修复后重新通过语法、69 项核心测试、19 项浏览器交互、11 项交付专项与 5 秒静置 / 10 秒输入冒烟测试。下文原有 v10 公网记录属于修复前的历史验证；本次发布验证以最新 screenshots/deployed-github-tests.json 和 loading-render-public-tests.json 为准。Cloudflare 手动发布的浏览器工具被 URL 权限核验限制中止，需后续恢复发布通道；不能把 GitHub 的更新当作 Cloudflare 已更新。
+
 新增：两浏览器的竖屏跑步输入专项 2 / 2 通过；Chromium 使用实际 CDP 触摸按住按钮，WebKit 使用同一按钮指针操作。九套插画章节截图已分别检查。
 
 ## 结果
