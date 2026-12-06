@@ -1,0 +1,9 @@
+{
+  "date": "2026-12-06",
+  "url": "https://gpy-04.github.io/twin-adventure/",
+  "passed": 2,
+  "results": [
+    "chromium: public HTTPS, layout 4, latest module, play, elemental cast, save/reload, both modes, three screen sizes, run/rig/enemy/material assets, dual-powered lift and v10 offline reload passed",
+    "webkit: public HTTPS, layout 4, latest module, play, elemental cast, save/reload, both modes, three screen sizes, run/rig/enemy/material assets, dual-powered lift and v10 offline reload passed"
+  ]
+}

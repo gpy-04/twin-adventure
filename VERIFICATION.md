@@ -14,7 +14,7 @@
 | 交付专项 | 11 / 11 通过 | 双浏览器导入、异常存储、通关 / 结尾、单文件版 |
 | 自适应镜头专项 | 12 / 12 通过 | 两种浏览器各 12 种尺寸、伙伴切换、旋转、全图和兔宝高跳 |
 | 人物动画专项 | 6 / 6 通过 | 三套分件加载绘制、失败期间冻结 / 暂停 / 恢复、兔形反应，Chromium 与 WebKit |
-| 公网部署专项 | 本轮复查中 | Cloudflare Pages 与 GitHub Pages，分别检查最新地图 / 模块、存档、横竖屏、跑步素材、v9 断网入口 |
+| 公网部署专项 | 4 / 4 通过 | Cloudflare Pages 与 GitHub Pages，各用 Chromium、WebKit 检查最新地图 / 模块、存档、横竖屏、跑步素材、v10 断网入口 |
 | 冒烟测试 | 通过 | 加载后静置 5 秒、输入 10 秒，无控制台错误、未捕获异常或崩溃 |
 | 截图检查 | 已检查 | 电脑首页 / 场景、手机横屏首页及竖屏场景，另保留竖屏首页截图 |
 
@@ -26,7 +26,9 @@
 
 动画专项让真实危险触发失败，检查 1.15 秒表现期间角色位置、机关快照和关卡时间冻结，切换 / 跳跃 / 技能不生效，暂停冻结失败动画，恢复后只增加一次恢复次数并还原两位伙伴。兔形失败也覆盖绘制与恢复。三个人形动作图在 screenshots/character-animation-poses.png，正常速度预览在 screenshots/character-animation.gif；这些是直接调用同一运行时绘制函数捕获的展示。单文件测试另外确认实际使用了内嵌 atlas 绘制。
 
-2026 年 12 月 6 日，Cloudflare Pages 控制台确认 https://twin-adventure.pages.dev/ 部署成功，实际打开显示 1.2 首页。GitHub Pages 入口为 https://gpy-04.github.io/twin-adventure/ 。tests/deployed.mjs 本轮增加最新地图版本 4、模块版本 20261206-3、三套跑步 / 分件图集、怪物和地面素材、双输入动力升降台及 v9 离线缓存的验证。公网专项结果待完成后记录；不以旧版结果证明本轮已通过。
+2026 年 12 月 6 日，Cloudflare Pages 控制台确认 https://twin-adventure.pages.dev/ 部署成功，实际打开显示 1.2 首页。GitHub Pages 入口为 https://gpy-04.github.io/twin-adventure/ ，提交 c1c1376 的 Actions 构建、核心测试与 Pages 部署均成功。
+
+tests/deployed.mjs 在两个正式 HTTPS 入口分别用 Chromium、WebKit 检查：地图版本 4、模块版本 20261206-4、三套跑步 / 分件图集、怪物和地面素材、双输入动力升降台、移动与发射、保存刷新、30 / 15 关入口及三种尺寸。v10 缓存就绪后模拟断网，仍可重新打开游戏并进入兔宝选关。共 4 / 4 通过，记录在 screenshots/deployed-cloudflare-tests.json 与 screenshots/deployed-github-tests.json。Cloudflare 首次 WebKit 加载曾超时，延长导航等待后重试通过；不据此承诺实际手机或不同地区的网络速度。
 
 规则另行覆盖：匹配 / 相反元素池、毒潭、兔洞内变身空间、空中变身限制、兔形不能压重型板、技能冷却、方向冲突、站稳后切换、形态与机关存档还原、错误存档拒绝以及还原时使用固定物理与箱子尺寸；另检查升降台必须同时供能和冷却、元素通路生成前后碰撞不同以及兔宝末章终点落脚空间。
 
