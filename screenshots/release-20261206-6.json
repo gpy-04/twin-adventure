@@ -1,0 +1,22 @@
+{
+  "date": "2026-12-06",
+  "module": "20261206-6",
+  "commit": "084c5e1",
+  "url": "https://gpy-04.github.io/twin-adventure/",
+  "githubActions": "build and deployment succeeded",
+  "local": {
+    "core": 69,
+    "browser": 19,
+    "delivery": 11,
+    "responsive": 12,
+    "mobileRun": 2,
+    "slowPngAndActualForegroundPixels": "Chromium and WebKit passed",
+    "smoke": "idle 5 seconds and inputs 10 seconds passed"
+  },
+  "public": {
+    "actualForegroundPixelsAndTerrainActivationReset": "Chromium and WebKit passed in desktop and both mobile orientations",
+    "chromiumFullOnlineAndOffline": "passed in first run",
+    "webkitFullOnlineAndOffline": "not completed: SSL connect error on navigation; subsequent retry had ECONNRESET on an asset request"
+  },
+  "cloudflare": "not updated: computer-use URL authorization verification stopped the manual deployment channel"
+}

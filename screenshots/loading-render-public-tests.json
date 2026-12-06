@@ -1,0 +1,8 @@
+{
+  "passed": 2,
+  "url": "https://gpy-04.github.io/twin-adventure/",
+  "results": [
+    "chromium: public build, foreground pixels visible in both modes at desktop/portrait/landscape sizes; terrain cache updates after texture completion, activation and reset",
+    "webkit: public build, foreground pixels visible in both modes at desktop/portrait/landscape sizes; terrain cache updates after texture completion, activation and reset"
+  ]
+}

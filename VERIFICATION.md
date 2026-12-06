@@ -10,6 +10,8 @@ HUD 文字只在内容变化时更新；本机 500ms 静止观察从 186 次 DOM
 
 优化后重新通过 69 项核心、19 项浏览器、11 项交付、12 项自适应镜头、2 项手机跑步、双浏览器慢速加载 / 人物实际像素 / 地形缓存失效专项及冒烟检查。
 
+提交 084c5e1 的 GitHub Pages 构建和部署均成功。20261206-6 公网实际像素专项在 Chromium、WebKit 均通过，包含两个模式、桌面与手机横竖屏、元素地形激活及重置。完整公网交互 / 缓存套件中 Chromium 一次运行通过在线及离线阶段；随后 WebKit 导航被 SSL connect error 中断，第二次尝试也遇到素材请求 ECONNRESET，未将完整双浏览器套件计为本版通过。详细状态见 screenshots/release-20261206-6.json；旧 deployed-github-tests.json 保留原版本历史结果。
+
 模块 20261206-5 / 缓存 v11 修复了 PNG 只有尺寸、像素仍未下载完整时 createPattern 返回 null 导致绘制循环中断的问题。地面贴图必须 complete 且存在有效 pattern 才使用，否则先绘制原插画地形。存档结构和关卡版本保持不变。
 
 新增 tests/loading-render.mjs 使用真实 HTTP 分段传输 PNG，刻意暂停后半段。旧版在相同条件下停止游戏循环，回归断言失败；修复后 Chromium、WebKit 均通过。纹理加载完成后，额外比较有 / 无人物的实际前景像素，覆盖双人模式、兔宝模式、2558×1252 桌面和手机横竖屏。修复截图为 screenshots/loading-fixed-chromium.png。
