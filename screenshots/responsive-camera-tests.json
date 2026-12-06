@@ -1,0 +1,212 @@
+{
+  "date": "2026-12-06",
+  "passed": 12,
+  "results": [
+    "Chromium desktop: viewport fill, uniform scale, readable characters and controls (5 sizes)",
+    "Chromium touch: viewport fill, uniform scale, readable characters and controls (7 sizes)",
+    "Chromium: offscreen partner indicator switches and camera immediately frames partner",
+    "Chromium: rotating changes view without resetting positions or form",
+    "Chromium: full route overview freezes play and resumes cleanly",
+    "Chromium: high-platform rabbit jump stays visible in portrait, landscape and compact landscape",
+    "WebKit desktop: viewport fill, uniform scale, readable characters and controls (5 sizes)",
+    "WebKit touch: viewport fill, uniform scale, readable characters and controls (7 sizes)",
+    "WebKit: offscreen partner indicator switches and camera immediately frames partner",
+    "WebKit: rotating changes view without resetting positions or form",
+    "WebKit: full route overview freezes play and resumes cleanly",
+    "WebKit: high-platform rabbit jump stays visible in portrait, landscape and compact landscape"
+  ],
+  "measurements": [
+    {
+      "browser": "Chromium",
+      "touch": false,
+      "width": 1440,
+      "height": 900,
+      "zoom": 1.111,
+      "characterPixels": 73.3
+    },
+    {
+      "browser": "Chromium",
+      "touch": false,
+      "width": 1920,
+      "height": 1080,
+      "zoom": 1.333,
+      "characterPixels": 88
+    },
+    {
+      "browser": "Chromium",
+      "touch": false,
+      "width": 2560,
+      "height": 1080,
+      "zoom": 1.778,
+      "characterPixels": 117.3
+    },
+    {
+      "browser": "Chromium",
+      "touch": false,
+      "width": 1024,
+      "height": 768,
+      "zoom": 0.948,
+      "characterPixels": 62.6
+    },
+    {
+      "browser": "Chromium",
+      "touch": false,
+      "width": 1280,
+      "height": 720,
+      "zoom": 0.889,
+      "characterPixels": 58.7
+    },
+    {
+      "browser": "Chromium",
+      "touch": true,
+      "width": 390,
+      "height": 844,
+      "zoom": 0.951,
+      "characterPixels": 62.8
+    },
+    {
+      "browser": "Chromium",
+      "touch": true,
+      "width": 375,
+      "height": 667,
+      "zoom": 0.915,
+      "characterPixels": 60.4
+    },
+    {
+      "browser": "Chromium",
+      "touch": true,
+      "width": 320,
+      "height": 568,
+      "zoom": 0.85,
+      "characterPixels": 56.1
+    },
+    {
+      "browser": "Chromium",
+      "touch": true,
+      "width": 844,
+      "height": 390,
+      "zoom": 0.765,
+      "characterPixels": 50.5
+    },
+    {
+      "browser": "Chromium",
+      "touch": true,
+      "width": 667,
+      "height": 375,
+      "zoom": 0.735,
+      "characterPixels": 48.5
+    },
+    {
+      "browser": "Chromium",
+      "touch": true,
+      "width": 568,
+      "height": 320,
+      "zoom": 0.66,
+      "characterPixels": 43.6
+    },
+    {
+      "browser": "Chromium",
+      "touch": true,
+      "width": 768,
+      "height": 1024,
+      "zoom": 1.4,
+      "characterPixels": 92.4
+    },
+    {
+      "browser": "WebKit",
+      "touch": false,
+      "width": 1440,
+      "height": 900,
+      "zoom": 1.111,
+      "characterPixels": 73.3
+    },
+    {
+      "browser": "WebKit",
+      "touch": false,
+      "width": 1920,
+      "height": 1080,
+      "zoom": 1.333,
+      "characterPixels": 88
+    },
+    {
+      "browser": "WebKit",
+      "touch": false,
+      "width": 2560,
+      "height": 1080,
+      "zoom": 1.778,
+      "characterPixels": 117.3
+    },
+    {
+      "browser": "WebKit",
+      "touch": false,
+      "width": 1024,
+      "height": 768,
+      "zoom": 0.948,
+      "characterPixels": 62.6
+    },
+    {
+      "browser": "WebKit",
+      "touch": false,
+      "width": 1280,
+      "height": 720,
+      "zoom": 0.889,
+      "characterPixels": 58.7
+    },
+    {
+      "browser": "WebKit",
+      "touch": true,
+      "width": 390,
+      "height": 844,
+      "zoom": 0.951,
+      "characterPixels": 62.8
+    },
+    {
+      "browser": "WebKit",
+      "touch": true,
+      "width": 375,
+      "height": 667,
+      "zoom": 0.915,
+      "characterPixels": 60.4
+    },
+    {
+      "browser": "WebKit",
+      "touch": true,
+      "width": 320,
+      "height": 568,
+      "zoom": 0.85,
+      "characterPixels": 56.1
+    },
+    {
+      "browser": "WebKit",
+      "touch": true,
+      "width": 844,
+      "height": 390,
+      "zoom": 0.765,
+      "characterPixels": 50.5
+    },
+    {
+      "browser": "WebKit",
+      "touch": true,
+      "width": 667,
+      "height": 375,
+      "zoom": 0.735,
+      "characterPixels": 48.5
+    },
+    {
+      "browser": "WebKit",
+      "touch": true,
+      "width": 568,
+      "height": 320,
+      "zoom": 0.66,
+      "characterPixels": 43.6
+    },
+    {
+      "browser": "WebKit",
+      "touch": true,
+      "width": 768,
+      "height": 1024,
+      "zoom": 1.4,
+      "characterPixels": 92.4
+    }
+  ]
+}

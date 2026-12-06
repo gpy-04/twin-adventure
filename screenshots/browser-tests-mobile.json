@@ -1,0 +1,8 @@
+{
+  "passed": 3,
+  "results": [
+    "Chromium touch: moving + jumping together, release clears movement",
+    "Responsive: portrait/landscape phones, tablet, desktop controls fit",
+    "Offline: cached application reloads and all rabbit levels remain available"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "passed": 6,
+  "results": [
+    "chromium: three complete cutout atlases load and all action poses render",
+    "chromium: real hazard death freezes controls/puzzle, pauses, then restores both partners once",
+    "chromium: bunny reaction renders and safely restores without browser errors",
+    "webkit: three complete cutout atlases load and all action poses render",
+    "webkit: real hazard death freezes controls/puzzle, pauses, then restores both partners once",
+    "webkit: bunny reaction renders and safely restores without browser errors"
+  ]
+}

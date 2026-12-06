@@ -1,0 +1,16 @@
+import {chromium} from 'playwright';
+const browser=await chromium.launch({headless:true});
+const page=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
+const errors=[];page.on('pageerror',e=>errors.push(e.message));
+await page.goto('http://localhost:5180/?debug');await page.waitForTimeout(1000);
+await page.screenshot({path:'screenshots/home-desktop.png'});
+await page.locator('[data-mode="twins"]').click();await page.screenshot({path:'screenshots/map-desktop.png'});
+await page.evaluate(()=>{window.__adventure.start('twins',4);window.__adventure.close();});await page.waitForTimeout(350);
+await page.screenshot({path:'screenshots/play-desktop.png'});
+await page.evaluate(()=>{window.__adventure.start('rabbit',0);window.__adventure.close();});await page.waitForTimeout(350);await page.screenshot({path:'screenshots/rabbit-desktop.png'});
+const phone=await browser.newPage({viewport:{width:844,height:390},deviceScaleFactor:2,isMobile:true,hasTouch:true});
+phone.on('pageerror',e=>errors.push(e.message));await phone.goto('http://localhost:5180/?debug');await phone.waitForTimeout(500);await phone.screenshot({path:'screenshots/home-phone.png'});
+await phone.setViewportSize({width:375,height:667});await page.waitForTimeout(100);await phone.screenshot({path:'screenshots/home-portrait.png'});await phone.setViewportSize({width:844,height:390});
+await phone.evaluate(()=>{window.__adventure.start('twins',2);window.__adventure.close();});await phone.waitForTimeout(300);await phone.screenshot({path:'screenshots/play-phone.png'});
+await phone.setViewportSize({width:390,height:844});await phone.waitForTimeout(300);await phone.screenshot({path:'screenshots/play-portrait.png'});
+console.log(JSON.stringify({errors}));await browser.close();

@@ -1,0 +1,13 @@
+{
+  "passed": 8,
+  "results": [
+    "WebKit: keyboard movement, switching, manual save",
+    "WebKit: refresh restores exact safe progress",
+    "WebKit: exit reminds and saves before returning",
+    "WebKit: rabbit transformation and independent mode saves",
+    "WebKit: pause freezes physics and resumes",
+    "WebKit: all 45 levels enter and render",
+    "WebKit: both elemental projectiles render",
+    "WebKit: downloadable backup contains both modes"
+  ]
+}

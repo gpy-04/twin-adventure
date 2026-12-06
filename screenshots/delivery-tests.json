@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-06",
+  "passed": 11,
+  "results": [
+    "Chromium: exported backup imports and restores both modes",
+    "Chromium: invalid backups rejected without changing progress",
+    "Chromium: cancelling import preserves the existing save",
+    "Chromium: completion, next level, both endings and completion saves",
+    "WebKit: exported backup imports and restores both modes",
+    "WebKit: invalid backups rejected without changing progress",
+    "WebKit: cancelling import preserves the existing save",
+    "WebKit: completion, next level, both endings and completion saves",
+    "Storage unavailable: honest failure notice, failed exit stays open, in-memory backup retains progress",
+    "Chromium: standalone file opens offline, both modes/assets/actions, responsive view, overview and refresh save work",
+    "WebKit: standalone file opens offline, both modes/assets/actions, responsive view, overview and refresh save work"
+  ]
+}

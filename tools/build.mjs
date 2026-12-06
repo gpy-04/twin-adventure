@@ -1,0 +1,23 @@
+import fs from 'node:fs/promises';
+import path from 'node:path';
+const root=path.resolve(import.meta.dirname,'..'),out=path.join(root,'dist');await fs.mkdir(out,{recursive:true});
+const read=f=>fs.readFile(path.join(root,f),'utf8');
+const asset={};for(const name of await fs.readdir(path.join(root,'assets'))){if(!/\.(png|jpg)$/.test(name))continue;asset[`./assets/${name}`]=`data:image/${name.endsWith('.jpg')?'jpeg':'png'};base64,${(await fs.readFile(path.join(root,'assets',name))).toString('base64')}`;}
+asset['./icon.png']='data:image/png;base64,'+(await fs.readFile(path.join(root,'icon.png'))).toString('base64');asset['./icon.svg']='data:image/svg+xml;base64,'+(await fs.readFile(path.join(root,'icon.svg'))).toString('base64');
+const withoutImports=s=>s.replace(/^import .*?;\s*$/gm,'').replace(/\bexport\s+(?=(const|function|class)\b)/g,'');
+const levels=withoutImports(await read('levels.js'));
+const world=withoutImports(await read('world.js'));
+const render=withoutImports(await read('render.js'));
+let game=withoutImports(await read('game.js'));
+game=game.replace(/if\('serviceWorker'in navigator&&location\.protocol!=='file:'\)navigator\.serviceWorker\.register\('\.\/sw\.js'\)\.catch\(\(\)=>\{\}\);/,'');
+game=game.replace('im.src=`./assets/${n}-${v}.png`','im.src=ASSETS[`./assets/${n}-${v}.png`]');
+game=game.replace("$('map-art').src=`./assets/map-${m==='twins'?'forest':'garden'}.png`","$('map-art').src=ASSETS[`./assets/map-${m==='twins'?'forest':'garden'}.png`]");
+// Template fragments are inserted into the DOM later; substitute image sources at that boundary.
+game=game.replaceAll("$('partner-avatar').innerHTML=", "$('partner-avatar').innerHTML=");
+game=game.replace("`<img src=\"./assets/${av}-front.png\" alt=\"${name}\">`","`<img src=\"${ASSETS[`./assets/${av}-front.png`]}\" alt=\"${name}\">`");
+for(const [src,data] of Object.entries(asset))game=game.replaceAll(`src="${src}"`,`src="${data}"`);
+let html=await read('index.html');html=html.replace('<link rel="stylesheet" href="./style.css">',`<style>${await read('style.css')}</style>`).replace('<link rel="manifest" href="./manifest.webmanifest">','');for(const [src,data]of Object.entries(asset))html=html.replaceAll(`src="${src}"`,`src="${data}"`).replaceAll(`href="${src}"`,`href="${data}"`);
+const script=`const ASSETS=${JSON.stringify(asset)};\nconst LEVELS=(()=>{${levels}\nreturn {W,H,FLOOR,REGIONS,GARDENS,TWIN_LEVELS,RABBIT_LEVELS,levelsFor};})();\nconst WORLD=(()=>{const {W,H,FLOOR,levelsFor}=LEVELS;${world}\nreturn {createWorld,restoreWorld,snapshot,step,switchPartner,jump,skill,retry,heightOf,gateOpen,moverAt};})();\nconst RENDER=(()=>{const {W,H,FLOOR,REGIONS,GARDENS}=LEVELS;const {heightOf,gateOpen,moverAt}=WORLD;${render}\nreturn {createRenderer};})();\n(()=>{const {W,H,REGIONS,GARDENS,levelsFor}=LEVELS;const {createWorld,restoreWorld,snapshot,step,switchPartner,jump,skill,retry,heightOf,gateOpen}=WORLD;const {createRenderer}=RENDER;${game}})();`;
+html=html.replace('<script type="module" src="./game.js"></script>',`<script type="module">${script.replaceAll('</script','<\\/script')}</script>`);
+await fs.writeFile(path.join(out,'双子奇遇.html'),html,'utf8');console.log(`Standalone game: ${path.join(out,'双子奇遇.html')} (${Math.round(Buffer.byteLength(html)/1024)} KB)`);
+const runtime=['index.html','style.css','game.js','levels.js','world.js','render.js','sw.js','manifest.webmanifest','icon.svg','icon.png','serve.mjs','package.json'];const site=path.join(out,'web');await fs.mkdir(site,{recursive:true});for(const f of runtime)await fs.copyFile(path.join(root,f),path.join(site,f));await fs.mkdir(path.join(site,'assets'),{recursive:true});for(const f of await fs.readdir(path.join(root,'assets')))if(/\.png$/.test(f))await fs.copyFile(path.join(root,'assets',f),path.join(site,'assets',f));console.log('Static website: dist/web/');
