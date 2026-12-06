@@ -1,6 +1,6 @@
-import {W,H,REGIONS,GARDENS,levelsFor} from './levels.js?v=20261206-3';
-import {createWorld,restoreWorld,snapshot,step,switchPartner,jump,skill,retry,heightOf,gateOpen} from './world.js?v=20261206-3';
-import {createRenderer} from './render.js?v=20261206-3';
+import {W,H,REGIONS,GARDENS,levelsFor} from './levels.js?v=20261206-4';
+import {createWorld,restoreWorld,snapshot,step,switchPartner,jump,skill,retry,heightOf,gateOpen} from './world.js?v=20261206-4';
+import {createRenderer} from './render.js?v=20261206-4';
 const $=id=>document.getElementById(id),KEY='twin-adventure-save-v2';
 const empty=()=>({version:2,settings:{sound:false},modes:{twins:{completed:{},lastLevel:0,snapshot:null,savedAt:null},rabbit:{completed:{},lastLevel:0,snapshot:null,savedAt:null}}});
 let data=empty(),storageOkay=true;

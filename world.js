@@ -1,4 +1,4 @@
-import {W,H,FLOOR,levelsFor} from './levels.js?v=20261206-3';
+import {W,H,FLOOR,levelsFor} from './levels.js?v=20261206-4';
 export const HUMAN=66,RABBIT=30,HALF=15;
 const clone=x=>JSON.parse(JSON.stringify(x));
 export const heightOf=p=>p.form==='bunny'?RABBIT:HUMAN;
