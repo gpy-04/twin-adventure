@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-06",
+  "runtimeCommit": "ac0525e",
+  "moduleVersion": "20261206-7",
+  "cacheVersion": "twin-adventure-v13",
+  "layoutVersion": 5,
+  "local": {
+    "rulesAndRoutesPassed": 70,
+    "perfectRoutesPassed": 45,
+    "nonKeyCollectiblesCollected": 160,
+    "routeRecoveries": 0,
+    "browserChecksPassed": 19,
+    "deliveryChecksPassed": 11,
+    "responsiveChecksPassed": 12,
+    "animationChecksPassed": 6,
+    "mobileRunEnginesPassed": 2,
+    "rewardEffectsEnginesPassed": 2,
+    "slowTextureRenderEnginesPassed": 2,
+    "smoke": "passed, idle 3 seconds and input 6 seconds",
+    "originalObjectivesAndMechanismRules": "unchanged in all 45 levels, compared with pre-change source"
+  },
+  "cloudflare": {
+    "url": "https://twin-adventure.pages.dev/",
+    "deployment": "dashboard confirmed production deployment successful",
+    "http": "200, latest entry module and layout 5 confirmed",
+    "foregroundPixelCheck": "Chromium and WebKit passed, both modes at desktop and phone portrait/landscape sizes, activated terrain and reset",
+    "firstFullInteractionAttempt": "Chromium online checks passed; WebKit avatar image wait exceeded 30 seconds. Full dual-engine interaction suite not counted as passed.",
+    "retry": "Incomplete: API request for assets/enemy-beetle.png failed before TLS connection with ECONNRESET. No full-suite pass claimed."
+  },
+  "github": {
+    "url": "https://gpy-04.github.io/twin-adventure/",
+    "deployment": "GitHub Actions verification and Pages deployment succeeded for ac0525e",
+    "http": "200, module 20261206-7 confirmed",
+    "fullInteractionAttempt": "Chromium online checks passed; later WebKit navigation exceeded 60 seconds. Full dual-engine interaction suite not counted as passed."
+  },
+  "limitations": [
+    "Physics routes use real engine inputs; they are automatic reference routes, not a child playtest or exhaustive exploration.",
+    "Mobile checks use simulated viewports, touch or pointer input; no physical iPhone test was performed.",
+    "Older deployed-github-tests.json and deployed-cloudflare-tests.json files describe cache v10 until replaced by a fully passing current suite."
+  ]
+}
