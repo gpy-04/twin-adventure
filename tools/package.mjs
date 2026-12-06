@@ -15,7 +15,7 @@ await fs.copyFile(path.join(out,'双子奇遇.html'),path.join(stage,'dist','双
 await fs.copyFile(path.join(out,'双子奇遇.html'),path.join(stage,'双子奇遇.html'));
 await fs.cp(path.join(out,'web'),path.join(stage,'dist','web'),{recursive:true});
 await fs.mkdir(path.join(stage,'screenshots'),{recursive:true});
-for(const file of ['browser-tests-all.json','delivery-tests.json','responsive-camera-tests.json','animation-tests.json','character-animation-poses.png','character-animation.gif','home-desktop.png','home-portrait.png','play-desktop.png','play-phone.png','play-portrait.png','rabbit-desktop.png','map-desktop.png','adaptive-390x844.png','adaptive-844x390.png'])await fs.copyFile(path.join(root,'screenshots',file),path.join(stage,'screenshots',file));
+for(const file of ['browser-tests-all.json','delivery-tests.json','responsive-camera-tests.json','animation-tests.json','deployed-tests.json','character-animation-poses.png','character-animation.gif','home-desktop.png','home-portrait.png','play-desktop.png','play-phone.png','play-portrait.png','rabbit-desktop.png','map-desktop.png','adaptive-390x844.png','adaptive-844x390.png'])await fs.copyFile(path.join(root,'screenshots',file),path.join(stage,'screenshots',file));
 await fs.writeFile(path.join(stage,'先看这里.txt'),`双子奇遇 · 家庭版 1.1
 
 电脑直接玩：双击本文件旁边的“双子奇遇.html”，用浏览器打开。
@@ -34,7 +34,9 @@ await fs.writeFile(path.join(stage,'先看这里.txt'),`双子奇遇 · 家庭�
 
 手机与电脑同一 Wi-Fi：电脑安装 Node.js 后双击“启动游戏.cmd”，
 手机 Safari 打开窗口里显示的手机地址，游玩时保留电脑和窗口运行。
-这一方式无需公网发布。若以后需要离开电脑也能用，请自行使用静态 HTTPS 托管。
+正式网络入口：https://gpy-04.github.io/twin-adventure/
+手机直接打开正式网址，不需要电脑保持开机。Safari 可分享 → 添加到主屏幕。
+原本地网址的存档需先备份，再到新网址选关页导入；进度不自动跨网址同步。
 
 交付前已完成 57 项核心测试、19 项浏览器检查、11 项交付专项检查、12 项自适应镜头检查、6 项人物动画检查，
 以及冒烟和截图检查。已测 Chromium、WebKit 与触控模拟，未进行真实 iPhone 测试。

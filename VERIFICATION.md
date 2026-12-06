@@ -12,6 +12,7 @@
 | 交付专项 | 11 / 11 通过 | 双浏览器导入、异常存储、通关 / 结尾、单文件版 |
 | 自适应镜头专项 | 12 / 12 通过 | 两种浏览器各 12 种尺寸、伙伴切换、旋转、全图和兔宝高跳 |
 | 人物动画专项 | 6 / 6 通过 | 三套分件加载绘制、失败期间冻结 / 暂停 / 恢复、兔形反应，Chromium 与 WebKit |
+| 公网部署专项 | 2 / 2 通过 | GitHub Pages HTTPS，Chromium 与 WebKit：实际操作、存档、横竖屏、人物 atlas、断网入口 |
 | 冒烟测试 | 通过 | 加载后静置 3 秒、输入 6 秒，无控制台错误、未捕获异常或崩溃 |
 | 截图检查 | 已检查 | 电脑首页 / 场景、手机横屏首页及竖屏场景，另保留竖屏首页截图 |
 
@@ -22,6 +23,8 @@
 45 条参考路线通过真实引擎的行走、起跳、切换、发射、推箱及变身输入运行，每条均到达完成状态，恢复次数为 0；未通过传送位置来验证通关路线。这证明每关至少存在一条可行路线，不代表穷举所有操作和所有状态。
 
 动画专项让真实危险触发失败，检查 1.15 秒表现期间角色位置、机关快照和关卡时间冻结，切换 / 跳跃 / 技能不生效，暂停冻结失败动画，恢复后只增加一次恢复次数并还原两位伙伴。兔形失败也覆盖绘制与恢复。三个人形动作图在 screenshots/character-animation-poses.png，正常速度预览在 screenshots/character-animation.gif；这些是直接调用同一运行时绘制函数捕获的展示。单文件测试另外确认实际使用了内嵌 atlas 绘制。
+
+2026 年 12 月 6 日发布到 https://gpy-04.github.io/twin-adventure/ 。GitHub Actions 构建和 Pages 部署成功。tests/deployed.mjs 在公网 HTTPS 上验证 30 关入口、移动、冰火发射、保存后刷新继续、兔宝变身、390×844 / 844×390 / 1440×900 视口，以及三套人物 atlas 返回成功。缓存就绪后模拟断网，打开正式入口仍能选择兔宝 15 关。两个浏览器均通过，结果见 screenshots/deployed-tests.json。实际手机网络速度和地区路由不在此验证范围。
 
 规则另行覆盖：匹配 / 相反元素池、毒潭、兔洞内变身空间、空中变身限制、兔形不能压重型板、技能冷却、方向冲突、站稳后切换、形态与机关存档还原、错误存档拒绝以及还原时使用固定物理与箱子尺寸。
 
@@ -62,13 +65,14 @@ node tests/browser.mjs all
 node tests/delivery.mjs
 node tests/responsive-camera.mjs
 node tests/animation.mjs
+node tests/deployed.mjs
 ```
 
 浏览器明细位于 screenshots/browser-tests-all.json、screenshots/delivery-tests.json 与 screenshots/responsive-camera-tests.json，后者包含各尺寸的缩放和人物像素高度。界面截图也在 screenshots/。冒烟测试使用本机 smoke-testing-web-games 技能的 smoke-test.mjs 脚本。
 
 ## 尚未覆盖的范围
 
-未使用真实 iPhone / iPad 或儿童进行实机试玩。WebKit 自动化和移动触控模拟不能替代真机 Safari、系统强制关闭、真实网络切换、设备发热及性能测试，不据此承诺手机帧率。未测试公网发布，本交付没有公网网址。
+未使用真实 iPhone / iPad 或儿童进行实机试玩。WebKit 自动化和移动触控模拟不能替代真机 Safari、系统强制关闭、真实网络切换、设备发热及性能测试，不据此承诺手机帧率。GitHub Pages 公网部署另行验证，不据本地测试推断大陆或亚洲各地的访问速度。
 
 手机竖屏采用局部跟随视野，可随时查看全图；横屏会显示更多横向路线。本版共享部分基础布局，角色采用原图拆件的 2D 关节动画，未使用 3D 骨骼模型或手绘逐帧素材。故事以开场和最终完成界面呈现，没有独立贴纸册或复杂野餐篮运输动画。
 
