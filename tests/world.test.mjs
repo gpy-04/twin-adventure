@@ -1,7 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {createWorld,step,jump,skill,switchPartner,snapshot,restoreWorld,retry} from '../world.js';
 import {levelsFor,FLOOR} from '../levels.js';import {runRoute} from '../tools/routes.mjs';
-for(const mode of ['twins','rabbit'])for(let i=0;i<levelsFor(mode).length;i++)test(`${mode} ${i+1}: physical reference route completes`,()=>{const result=runRoute(mode,i);assert.equal(result.recoveries,0);});
+for(const mode of ['twins','rabbit'])for(let i=0;i<levelsFor(mode).length;i++)test(`${mode} ${i+1}: physical route completes with every collectible`,()=>{const result=runRoute(mode,i,{perfect:true});assert.equal(result.recoveries,0);assert.equal(result.collected,result.total,JSON.stringify(result.missing));assert.deepEqual(result.missing,[]);});
+test('all collectible IDs are unique within each level',()=>{for(const mode of ['twins','rabbit'])for(const l of levelsFor(mode))assert.equal(new Set(l.items.map(s=>s.id)).size,l.items.length,l.id);});
 test('opposite element pools recover both players with consistent puzzle state',()=>{const g=createWorld('twins',1);g.active=1;g.players[1].x=380;step(g,1/60);assert.ok(g.respawn>0);for(let i=0;i<80;i++)step(g,1/60);assert.equal(g.players[1].x,166);assert.equal(g.players[0].x,100);assert.equal(g.recoveries,1);});
 test('matching pool is safe, green pool affects both',()=>{const g=createWorld('twins',1);g.players[0].x=380;step(g,1/60);assert.equal(g.respawn,0);g.level={...g.level,pools:[{x:360,w:90,type:'toxic'}]};step(g,1/60);assert.ok(g.respawn>0);});
 test('rabbit cannot turn human inside a low tunnel or refresh an aerial jump',()=>{const g=createWorld('rabbit',0);assert.equal(skill(g),true);g.players[0].x=450;assert.equal(skill(g),false);assert.equal(g.players[0].form,'bunny');g.players[0].x=700;jump(g);step(g,1/60);const vy=g.players[0].vy;assert.equal(skill(g),false);assert.equal(g.players[0].vy,vy);});

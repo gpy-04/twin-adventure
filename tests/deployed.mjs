@@ -10,8 +10,8 @@ for(const engine of [chromium,webkit]){
   const page=await context.newPage(),errors=[],failed=[];page.setDefaultNavigationTimeout(60000);page.on('pageerror',e=>errors.push(e.message));page.on('requestfailed',r=>{const reason=r.failure()?.errorText||'';if(!/abort|cancel|interrupt/i.test(reason))failed.push({url:r.url(),reason});});page.on('dialog',d=>d.accept());
   const response=await page.goto(url+'?debug');assert.equal(response.status(),200);
   await page.waitForFunction(()=>!!window.__adventure?.view);await page.evaluate(()=>{window.__adventure.start('twins',2);window.__adventure.close();});
-  assert.equal(await page.evaluate(()=>window.__adventure.world.level.layoutVersion),4,'latest authored layout is live');
-  assert.ok((await response.text()).includes('20261206-6'),'latest entry module is live');
+  assert.equal(await page.evaluate(()=>window.__adventure.world.level.layoutVersion),5,'latest authored layout is live');
+  assert.ok((await response.text()).includes('20261206-7'),'latest entry module is live');
   await page.waitForFunction(()=>document.getElementById('partner-avatar').querySelector('img')?.naturalWidth>0);
   await page.keyboard.down('ArrowRight');await page.waitForTimeout(250);await page.keyboard.up('ArrowRight');
   assert.ok(await page.evaluate(()=>window.__adventure.world.players[0].x)>140);
@@ -23,9 +23,9 @@ for(const engine of [chromium,webkit]){
   for(const name of ['enemy-bee','enemy-beetle','tex-mossy_rock','tex-wood_planks']){const asset=await context.request.get(url+`assets/${name}.png`);assert.equal(asset.status(),200);assert.ok((await asset.body()).length>1000);}
   await page.evaluate(()=>{window.__adventure.start('twins',10);window.__adventure.close();});
   assert.equal(await page.evaluate(()=>window.__adventure.world.level.movers[0].requires.length),2);
-  await page.evaluate(async()=>{await navigator.serviceWorker.ready;const expected=['boy','girl','tubao'].flatMap(n=>['rig','run'].map(k=>new URL(`assets/${n}-${k}.png`,location.href).href));for(let i=0;i<150;i++){if((await caches.keys()).includes('twin-adventure-v12')&&(await Promise.all(expected.map(u=>caches.match(u)))).every(Boolean))return;await new Promise(r=>setTimeout(r,100));}throw Error('Latest animation cache not ready');});
+  await page.evaluate(async()=>{await navigator.serviceWorker.ready;const expected=['boy','girl','tubao'].flatMap(n=>['rig','run'].map(k=>new URL(`assets/${n}-${k}.png`,location.href).href));for(let i=0;i<150;i++){if((await caches.keys()).includes('twin-adventure-v13')&&(await Promise.all(expected.map(u=>caches.match(u)))).every(Boolean))return;await new Promise(r=>setTimeout(r,100));}throw Error('Latest animation cache not ready');});
   assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);console.log(`${engine.name()}: online checks passed`);await context.setOffline(true);await page.goto(url);await page.locator('[data-mode="rabbit"]').click();assert.equal(await page.locator('.level-button').count(),15);
-  results.push(`${engine.name()}: public HTTPS, layout 4, latest module, play, elemental cast, save/reload, both modes, three screen sizes, run/rig/enemy/material assets, dual-powered lift and v12 offline reload passed`);
+  results.push(`${engine.name()}: public HTTPS, layout 5, latest module, play, elemental cast, save/reload, both modes, three screen sizes, run/rig/enemy/material assets, dual-powered lift and v13 offline reload passed`);
  }finally{await browser.close();}
 }
 await fs.writeFile(`screenshots/deployed-${process.env.GAME_REPORT||'github'}-tests.json`,JSON.stringify({date:'2026-12-06',url,passed:results.length,results},null,2));console.log(results.join('\n'));

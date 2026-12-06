@@ -16,7 +16,7 @@ await fs.copyFile(path.join(out,'双子奇遇.html'),path.join(stage,'dist','双
 await fs.copyFile(path.join(out,'双子奇遇.html'),path.join(stage,'双子奇遇.html'));
 await fs.cp(path.join(out,'web'),path.join(stage,'dist','web'),{recursive:true});
 await fs.mkdir(path.join(stage,'screenshots'),{recursive:true});
-for(const file of ['loading-render-tests.json','loading-fixed-chromium.png','browser-tests-all.json','delivery-tests.json','responsive-camera-tests.json','animation-tests.json','mobile-run-tests.json','deployed-github-tests.json','deployed-cloudflare-tests.json','chapter-art-sheet.jpg','character-animation-poses.png','character-animation.gif','home-desktop.png','home-portrait.png','play-desktop.png','play-phone.png','play-portrait.png','rabbit-desktop.png','map-desktop.png','adaptive-390x844.png','adaptive-844x390.png'])await fs.copyFile(path.join(root,'screenshots',file),path.join(stage,'screenshots',file));
+for(const file of ['perfect-routes.json','reward-effects-tests.json','rewards-chromium.png','loading-render-tests.json','loading-fixed-chromium.png','browser-tests-all.json','delivery-tests.json','responsive-camera-tests.json','animation-tests.json','mobile-run-tests.json','deployed-github-tests.json','deployed-cloudflare-tests.json','chapter-art-sheet.jpg','character-animation-poses.png','character-animation.gif','home-desktop.png','home-portrait.png','play-desktop.png','play-phone.png','play-portrait.png','rabbit-desktop.png','map-desktop.png','adaptive-390x844.png','adaptive-844x390.png'])await fs.copyFile(path.join(root,'screenshots',file),path.join(stage,'screenshots',file));
 await fs.writeFile(path.join(stage,'先看这里.txt'),`双子奇遇 · 家庭版 1.2
 
 电脑直接玩：双击本文件旁边的“双子奇遇.html”，用浏览器打开。
@@ -40,7 +40,7 @@ await fs.writeFile(path.join(stage,'先看这里.txt'),`双子奇遇 · 家庭�
 手机直接打开正式网址，不需要电脑保持开机。Safari 可分享 → 添加到主屏幕。
 原本地网址的存档需先备份，再到新网址选关页导入；进度不自动跨网址同步。
 
-交付前已完成 69 项核心测试、19 项浏览器检查、11 项交付专项检查、12 项自适应镜头检查、6 项人物动画检查，
+交付前已完成 70 项核心测试、19 项浏览器检查、11 项交付专项检查、12 项自适应镜头检查、6 项人物动画检查，
 以及冒烟和截图检查。已测 Chromium、WebKit 与触控模拟，未进行真实 iPhone 测试。
 详细结果见 VERIFICATION.md；功能和美术范围见 README.md 与两份关卡企划。
 `,'utf8');

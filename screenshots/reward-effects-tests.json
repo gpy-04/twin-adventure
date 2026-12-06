@@ -1,0 +1,18 @@
+[
+  {
+    "engine": "chromium",
+    "moving": true,
+    "still": true,
+    "burst": true,
+    "expired": true,
+    "unchanged": true
+  },
+  {
+    "engine": "webkit",
+    "moving": true,
+    "still": true,
+    "burst": true,
+    "expired": true,
+    "unchanged": true
+  }
+]

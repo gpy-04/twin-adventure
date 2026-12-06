@@ -5,7 +5,7 @@ const twinNames=['森林里的第一次出发','红色与蓝色的小池塘','�
 const rabbitNames=['兔耳朵，变出来！','高高的胡萝卜','小身体，大办法','脚印通向哪里','花园的第一道门','树洞里的把手','木箱要用两次','停下来的风车','上去以后别忘了','野餐篮去哪了','月光下的花瓣路','池塘边的小近路','让篮子先过去','通往树顶的星桥','送给天天和夏夏'];
 const slab=(x,y,w,h=28)=>({x,y,w,h});
 function base(mode,i){return {id:`${mode}-${i}`,layoutVersion:2,mode,index:i,title:(mode==='twins'?twinNames:rabbitNames)[i],region:Math.floor(i/5),floor:[slab(0,FLOOR,W,200)],platforms:[],pools:[],gates:[],plates:[],targets:[],crates:[],levers:[],bridges:[],movers:[],winds:[],ice:[],mirrors:[],items:[],doors:[],spawns:mode==='twins'?[{x:100,y:FLOOR,type:0},{x:166,y:FLOOR,type:1}]:[{x:100,y:FLOOR,type:2}],hint:'',mission:'两个人都走到自己的门前。',zone:mode==='twins'?REGIONS[Math.floor(i/5)][0]:GARDENS[Math.floor(i/5)][0]};}
-function item(l,x,y,type,id){l.items.push({x,y,type,id:id||`${l.id}-${l.items.length}`});}
+function item(l,x,y,type,id){if(!id){let n=l.items.length;while(l.items.some(s=>s.id===`${l.id}-${n}`))n++;id=`${l.id}-${n}`;}l.items.push({x,y,type,id});}
 function pool(l,x,w,type){l.pools.push({x,y:FLOOR,w,type});}
 function target(l,x,y,element,kind='seal'){const id=`t${l.targets.length}`;l.targets.push({id,x,y,element,kind});return id;}
 function elementGate(l,x,element,kind='crystal'){const id=target(l,x,FLOOR-40,element,kind);l.gates.push({x:x-16,y:250,w:32,h:400,target:id,element,kind});return id;}
@@ -50,7 +50,7 @@ function twinLevel(i){const l=base('twins',i);const phase=i%5;
  }
  // Raised exits carry their matching seal with them.
  for(const d of l.doors){const t=l.targets.find(t=>t.id===d.target);if(t&&i!==18&&i!==20)t.y=d.y-38;}
- redesignTwins(l,i);designChallenge(l);refineSkillsAndExit(l);finalizeBrief(l);return l;
+ redesignTwins(l,i);designChallenge(l);refineSkillsAndExit(l);easeLandings(l);finalizeBrief(l);return l;
 }
 function rabbitLevel(i){const l=base('rabbit',i);l.mission='兔形钻洞和高跳，人形推箱和拉杆。到达花园出口。';
  const tunnelX=390+(i%3)*35;const tx=tunnelX+180;
@@ -81,7 +81,7 @@ function rabbitLevel(i){const l=base('rabbit',i);l.mission='兔形钻洞和高�
  if([8,10,13,14].includes(i))l.movers.push({id:'petal',x:970,y:525,w:130,h:24,axis:'y',range:125,speed:.65});
  if([11,12,13,14].includes(i))pool(l,1030,70,'water');
  if(i>=10){l.levers.push({id:'high',x:1110,y:365,auto:false});l.gates.find(g=>g.latch==='l0').latch='high';l.levers=l.levers.filter(v=>v.id!=='l0');l.mission='登上右上花架，变回人形拉动把手，再去出口。';}
- redesignRabbit(l,i);designChallenge(l);refineSkillsAndExit(l);finalizeBrief(l);return l;}
+ redesignRabbit(l,i);designChallenge(l);refineSkillsAndExit(l);easeLandings(l);finalizeBrief(l);return l;}
 // Authored routes: each entry is a different silhouette and required traversal.
 // The key on the marked perch makes these routes part of completion, not scenery.
 const TWIN_TRAILS=[
@@ -253,6 +253,27 @@ function refineSkillsAndExit(l){
  }
  // Every ordinary water pool supports a persistent ice bridge, usable throughout the game.
  l.pools.forEach((p,j)=>{if(p.type!=='water'||p.freezeTarget)return;const id=`pond-${j}`;l.targets.push({id,x:p.x+p.w/2,y:FLOOR-38,element:1,kind:'pond',optional:true});p.freezeTarget=id;});
+}
+function easeLandings(l){
+ // Keep the authored route, controls and objectives. Lower elevations together
+ // so pickups, levers, seals and exits stay attached to their landing surfaces.
+ l.layoutVersion=5;
+ if(l.mode==='twins'&&l.index===1){l.platforms[0].y=540;l.platforms.splice(1,0,slab(725,470,150,32));}
+ if(l.mode==='rabbit'&&l.trail&&l.trail[1]?.x>l.trail[0].x){const first=l.platforms.find(s=>s.perch===0),tunnel=l.gates.find(s=>s.kind==='tunnel');if(first&&tunnel&&first.x<tunnel.x+tunnel.w+70){const dx=tunnel.x+tunnel.w+70-first.x;first.x+=dx;l.trail[0].x+=dx;for(const s of l.items)if(Math.abs(s.y-(first.y-25))<2)s.x+=dx;}}
+ // Human routes must retain headroom to walk under the first landing. Lower
+ // upper tiers around that landing rather than lowering the ceiling above the floor.
+ const pondBelowFirst=l.mode==='rabbit'&&l.platforms.some(s=>s.y===480&&l.pools.some(p=>s.x<p.x+p.w&&s.x+s.w>p.x));
+ const anchor=l.mode==='twins'?540:pondBelowFirst?480:FLOOR;
+ // Foldback stairs need extra overhead room above the takeoff platform.
+ const foldback=l.mode==='twins'&&l.trail?.some((p,i,a)=>i>1&&Math.abs(p.x-a[i-2].x)<50);
+ const factor=foldback?1:.85;
+ const y=value=>Math.round((value>=anchor?value:anchor-(anchor-value)*factor)*10)/10;
+ for(const s of l.platforms)s.y=y(s.y);
+ for(const name of ['trail','items','doors','targets','levers','mirrors'])for(const s of l[name]||[])if(s.y!==undefined)s.y=y(s.y);
+ for(const c of l.circuits||[])for(const a of c.anchors)a.y=y(a.y);
+ for(const t of l.targets)if(t.destination)t.destination.y=y(t.destination.y);
+ for(const m of l.movers){const top=y(m.y-m.range);m.y=y(m.y);if(m.axis==='y')m.range=Math.round((m.y-top)*10)/10;}
+ for(const w of l.winds){const bottom=y(w.y+w.h);w.y=y(w.y);w.h=Math.round((bottom-w.y)*10)/10;}
 }
 function finalizeBrief(l){
  const twins=[

@@ -1,0 +1,410 @@
+{
+  "note": "Fixed 60 Hz physics driven by movement, jump, skill and switching inputs. No teleporting or objective flags. Automatic reference routes, not a child or physical iPhone playtest.",
+  "routes": [
+    {
+      "mode": "twins",
+      "index": 1,
+      "frames": 618,
+      "recoveries": 0,
+      "collected": 3,
+      "total": 3,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 2,
+      "frames": 716,
+      "recoveries": 0,
+      "collected": 3,
+      "total": 3,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 3,
+      "frames": 685,
+      "recoveries": 0,
+      "collected": 3,
+      "total": 3,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 4,
+      "frames": 989,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 5,
+      "frames": 635,
+      "recoveries": 0,
+      "collected": 3,
+      "total": 3,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 6,
+      "frames": 861,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 7,
+      "frames": 1143,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 8,
+      "frames": 722,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 9,
+      "frames": 1336,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 10,
+      "frames": 708,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 11,
+      "frames": 1303,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 12,
+      "frames": 1023,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 13,
+      "frames": 722,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 14,
+      "frames": 1307,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 15,
+      "frames": 843,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 16,
+      "frames": 984,
+      "recoveries": 0,
+      "collected": 5,
+      "total": 5,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 17,
+      "frames": 1179,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 18,
+      "frames": 936,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 19,
+      "frames": 724,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 20,
+      "frames": 719,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 21,
+      "frames": 770,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 22,
+      "frames": 1108,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 23,
+      "frames": 772,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 24,
+      "frames": 1303,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 25,
+      "frames": 754,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 26,
+      "frames": 1135,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 27,
+      "frames": 1396,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 28,
+      "frames": 1343,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 29,
+      "frames": 1093,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "twins",
+      "index": 30,
+      "frames": 784,
+      "recoveries": 0,
+      "collected": 4,
+      "total": 4,
+      "missing": []
+    },
+    {
+      "mode": "rabbit",
+      "index": 1,
+      "frames": 388,
+      "recoveries": 0,
+      "collected": 3,
+      "total": 3,
+      "missing": []
+    },
+    {
+      "mode": "rabbit",
+      "index": 2,
+      "frames": 455,
+      "recoveries": 0,
+      "collected": 3,
+      "total": 3,
+      "missing": []
+    },
+    {
+      "mode": "rabbit",
+      "index": 3,
+      "frames": 365,
+      "recoveries": 0,
+      "collected": 2,
+      "total": 2,
+      "missing": []
+    },
+    {
+      "mode": "rabbit",
+      "index": 4,
+      "frames": 610,
+      "recoveries": 0,
+      "collected": 3,
+      "total": 3,
+      "missing": []
+    },
+    {
+      "mode": "rabbit",
+      "index": 5,
+      "frames": 586,
+      "recoveries": 0,
+      "collected": 3,
+      "total": 3,
+      "missing": []
+    },
+    {
+      "mode": "rabbit",
+      "index": 6,
+      "frames": 431,
+      "recoveries": 0,
+      "collected": 3,
+      "total": 3,
+      "missing": []
+    },
+    {
+      "mode": "rabbit",
+      "index": 7,
+      "frames": 692,
+      "recoveries": 0,
+      "collected": 3,
+      "total": 3,
+      "missing": []
+    },
+    {
+      "mode": "rabbit",
+      "index": 8,
+      "frames": 601,
+      "recoveries": 0,
+      "collected": 3,
+      "total": 3,
+      "missing": []
+    },
+    {
+      "mode": "rabbit",
+      "index": 9,
+      "frames": 483,
+      "recoveries": 0,
+      "collected": 3,
+      "total": 3,
+      "missing": []
+    },
+    {
+      "mode": "rabbit",
+      "index": 10,
+      "frames": 689,
+      "recoveries": 0,
+      "collected": 3,
+      "total": 3,
+      "missing": []
+    },
+    {
+      "mode": "rabbit",
+      "index": 11,
+      "frames": 256,
+      "recoveries": 0,
+      "collected": 2,
+      "total": 2,
+      "missing": []
+    },
+    {
+      "mode": "rabbit",
+      "index": 12,
+      "frames": 346,
+      "recoveries": 0,
+      "collected": 3,
+      "total": 3,
+      "missing": []
+    },
+    {
+      "mode": "rabbit",
+      "index": 13,
+      "frames": 466,
+      "recoveries": 0,
+      "collected": 3,
+      "total": 3,
+      "missing": []
+    },
+    {
+      "mode": "rabbit",
+      "index": 14,
+      "frames": 462,
+      "recoveries": 0,
+      "collected": 3,
+      "total": 3,
+      "missing": []
+    },
+    {
+      "mode": "rabbit",
+      "index": 15,
+      "frames": 455,
+      "recoveries": 0,
+      "collected": 3,
+      "total": 3,
+      "missing": []
+    }
+  ]
+}
