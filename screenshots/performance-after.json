@@ -1,0 +1,24 @@
+{
+  "results": [
+    {
+      "mode": "twins",
+      "level": 2,
+      "medianMs": 0.10000000149011612,
+      "p95Ms": 0.30000000074505806
+    },
+    {
+      "mode": "twins",
+      "level": 11,
+      "medianMs": 0.10000000149011612,
+      "p95Ms": 0.20000000298023224
+    },
+    {
+      "mode": "rabbit",
+      "level": 7,
+      "medianMs": 0.10000000149011612,
+      "p95Ms": 0.30000000074505806
+    }
+  ],
+  "idleHudMutations": 0,
+  "note": "Local Chromium CPU submission time; not a physical-phone FPS measurement."
+}

@@ -1,7 +1,8 @@
-import {W,H,REGIONS,GARDENS,levelsFor} from './levels.js?v=20261206-5';
-import {createWorld,restoreWorld,snapshot,step,switchPartner,jump,skill,retry,heightOf,gateOpen} from './world.js?v=20261206-5';
-import {createRenderer} from './render.js?v=20261206-5';
+import {W,H,REGIONS,GARDENS,levelsFor} from './levels.js?v=20261206-6';
+import {createWorld,restoreWorld,snapshot,step,switchPartner,jump,skill,retry,heightOf,gateOpen} from './world.js?v=20261206-6';
+import {createRenderer} from './render.js?v=20261206-6';
 const $=id=>document.getElementById(id),KEY='twin-adventure-save-v2';
+function textIfChanged(id,value){const el=$(id);if(el.textContent!==value)el.textContent=value;}
 const empty=()=>({version:2,settings:{sound:false},modes:{twins:{completed:{},lastLevel:0,snapshot:null,savedAt:null},rabbit:{completed:{},lastLevel:0,snapshot:null,savedAt:null}}});
 let data=empty(),storageOkay=true;
 function readSave(n){
@@ -17,8 +18,8 @@ function readSave(n){
 try{const raw=localStorage.getItem(KEY);if(raw){try{data=readSave(JSON.parse(raw));}catch{data=empty();}}localStorage.setItem(KEY,JSON.stringify(data));}catch{storageOkay=false;}
 let game=null,mode='twins',screen='home',paused=false,last=performance.now(),accumulator=0,ambient=0,autosaveAt=0,toastTimer,focusBeforeModal=null,onCloseModal=null,avatarKey='',audio=null;
 const keys=new Set(),pointers=new Map();
-const images={};for(const n of ['boy','girl','tubao'])for(const v of ['front','side','back','rig','run']){const im=new Image();im.src=`./assets/${n}-${v}.png`;images[n+'-'+v]=im;}
-for(const n of ['enemy-slime','enemy-beetle','enemy-bee','enemy-ghost','prop-rock','prop-ledge','prop-tree','prop-trunk','tex-mossy_rock','tex-forest_floor','tex-wood_planks','tex-rock_face']){const im=new Image();im.src=`./assets/${n}.png`;images[n]=im;}
+const images={};for(const n of ['boy','girl','tubao'])for(const v of ['front','rig','run']){const im=new Image();im.src=`./assets/${n}-${v}.png`;images[n+'-'+v]=im;}
+for(const n of ['enemy-slime','enemy-beetle','enemy-bee','enemy-ghost','prop-rock','tex-mossy_rock','tex-forest_floor','tex-wood_planks','tex-rock_face']){const im=new Image();im.src=`./assets/${n}.png`;images[n]=im;}
 const renderer=createRenderer($('world'),images);
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));storageOkay=true;return true;}catch{storageOkay=false;toast('没有保存成功：浏览器存储不可用，请先备份存档。');return false;}}
 function toast(text){$('toast').textContent=text;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3400);}
@@ -37,9 +38,9 @@ function showMap(m){game=null;paused=false;hideModal();mode=m;setScreen('map');c
 function startLevel(m,i,resume=false){audioWake();hideModal();clearInput();mode=m;try{const s=data.modes[m].snapshot;game=resume&&s&&s.index===i?restoreWorld(s):createWorld(m,i);}catch{game=createWorld(m,i);}paused=false;accumulator=0;autosaveAt=performance.now();avatarKey='';setScreen('play');$('region-name').textContent=`${game.level.zone} · ${i+1}/${levelsFor(m).length}`;$('level-name').textContent=game.level.title;$('hint').textContent=game.level.hint;$('touch-switch').hidden=m==='rabbit';$('partner-button').hidden=m==='rabbit';$('switch-key').hidden=m==='rabbit';$('skill-help').textContent=m==='rabbit'?'变身 / 拉杆':'冰火技能 / 拉杆';$('collect-icon').textContent=m==='rabbit'?'♧':'◆';updateHud();
  if(!resume&&i===0){const title=m==='twins'?'天天和夏夏，准备出发！':'兔宝的秘密野餐';const desc=m==='twins'?'一个用火焰，一个用冰晶。切换控制两位伙伴，一起找到出口。\n电脑：A/D 移动，空格跳跃，E 切换，J 技能。':'野餐篮被送去了月光树顶！\n变兔后钻洞、高跳；变回人形推箱、拉动把手。\n电脑按 J 变身，手机按“变身”。';openModal(title,desc,[['出发吧',()=>hideModal(),true]],{eyebrow:m==='twins'?'两个人，才是完整的冒险':'小小身体，也有大大办法',close:()=>hideModal()});}
 }
-function updateHud(){if(!game)return;const p=game.players[game.active],name=p.type===0?'天天':p.type===1?'夏夏':'兔宝';$('partner-name').textContent=name;$('partner-description').textContent=game.mode==='rabbit'?(p.form==='bunny'?'小兔形态 · 高跳 / 钻洞':'人形 · 推箱 / 拉杆'):(p.type===0?'火焰伙伴':'冰晶伙伴');const av=p.form==='bunny'?'bunny':['boy','girl','tubao'][p.type];if(av!==avatarKey){avatarKey=av;$('partner-avatar').innerHTML=av==='bunny'?'<span style="font-size:27px">♧</span>':`<img src="./assets/${av}-front.png" alt="${name}">`;}
- $('collected').textContent=`${game.collected.filter(id=>game.level.items.find(s=>s.id===id)?.type!=='key').length} / ${game.level.items.filter(s=>s.type!=='key').length}`;
- const lever=game.level.levers.find(v=>!v.auto&&!game.latched.includes(v.id)&&p.form==='human'&&p.ground&&Math.abs(p.x-v.x)<48&&Math.abs(p.y-v.y)<8);$('skill-label').textContent=lever?'拉动':game.mode==='rabbit'?(p.form==='bunny'?'变回来':'变身'):'技能';$('skill-icon').textContent=lever?'↶':game.mode==='rabbit'?'♧':p.type===0?'♨':'❄';$('save-status').textContent=storageOkay?(game.dirty?'有新进度':timeLabel(data.modes[game.mode].savedAt)):'未能保存';
+function updateHud(){if(!game)return;const p=game.players[game.active],name=p.type===0?'天天':p.type===1?'夏夏':'兔宝';textIfChanged('partner-name',name);textIfChanged('partner-description',game.mode==='rabbit'?(p.form==='bunny'?'小兔形态 · 高跳 / 钻洞':'人形 · 推箱 / 拉杆'):(p.type===0?'火焰伙伴':'冰晶伙伴'));const av=p.form==='bunny'?'bunny':['boy','girl','tubao'][p.type];if(av!==avatarKey){avatarKey=av;$('partner-avatar').innerHTML=av==='bunny'?'<span style="font-size:27px">♧</span>':`<img src="./assets/${av}-front.png" alt="${name}">`;}
+ textIfChanged('collected',`${game.collected.filter(id=>game.level.items.find(s=>s.id===id)?.type!=='key').length} / ${game.level.items.filter(s=>s.type!=='key').length}`);
+ const lever=game.level.levers.find(v=>!v.auto&&!game.latched.includes(v.id)&&p.form==='human'&&p.ground&&Math.abs(p.x-v.x)<48&&Math.abs(p.y-v.y)<8);textIfChanged('skill-label',lever?'拉动':game.mode==='rabbit'?(p.form==='bunny'?'变回来':'变身'):'技能');textIfChanged('skill-icon',lever?'↶':game.mode==='rabbit'?'♧':p.type===0?'♨':'❄');textIfChanged('save-status',storageOkay?(game.dirty?'有新进度':timeLabel(data.modes[game.mode].savedAt)):'未能保存');
 }
 function saveGame(manual=false){if(!game||game.status==='complete')return true;const d=data.modes[game.mode],previousTime=d.savedAt;d.snapshot=game.safe;d.lastLevel=game.index;d.savedAt=new Date().toISOString();autosaveAt=performance.now();if(!persist()){d.savedAt=previousTime;updateHud();return false;}game.dirty=false;updateHud();if(manual)toast(`已保存 · 第 ${game.index+1} 关最近安全位置 · ${timeLabel(d.savedAt)}`);return true;}
 function openModal(title,desc,actions,opts={}){$('modal').dataset.kind='default';focusBeforeModal=document.activeElement;clearInput();paused=screen==='play';$('modal-title').textContent=title;$('modal-description').textContent=desc;$('modal-art').textContent=opts.art||'✦';$('modal-eyebrow').textContent=opts.eyebrow||'不着急，森林会等你';$('modal-extra').innerHTML=opts.extra||'';$('modal-actions').replaceChildren();for(const [text,fn,primary]of actions){const b=document.createElement('button');b.className=primary?'primary-button':'secondary-button';b.textContent=text;b.onclick=fn;$('modal-actions').append(b);}onCloseModal=opts.close||(()=>hideModal());$('modal').hidden=false;$('modal-actions').querySelector('button')?.focus();}
