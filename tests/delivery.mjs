@@ -40,7 +40,7 @@ async function imports(browserType,name){
  for(const [mode,index,heading]of [['twins',0,'两个人，一起做到了！'],['twins',29,'一起回家的约定，完成！'],['rabbit',14,'野餐，终于开始啦！']]){
   await enter(page,mode,index);
   // Target the completion UI; actual physical routes are independently tested for all 45 levels.
-  await page.evaluate(()=>{const g=window.__adventure.world;g.lit=g.level.targets.map(t=>t.id);g.latched=g.level.levers.map(t=>t.id);g.collected=g.level.items.map(t=>t.id);g.players.forEach((p,i)=>{Object.assign(p,{x:g.level.doors[i].x,y:g.level.doors[i].y,vy:0,ground:true});});});
+  await page.evaluate(()=>{const g=window.__adventure.world;g.lit=g.level.targets.map(t=>t.id);g.latched=[...g.level.levers,...g.level.circuits].map(t=>t.id);g.collected=g.level.items.map(t=>t.id);g.players.forEach((p,i)=>{Object.assign(p,{x:g.level.doors[i].x,y:g.level.doors[i].y,vy:0,ground:true});});});
   await page.getByRole('heading',{name:heading,exact:true}).waitFor();const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('twin-adventure-save-v2')));assert.ok(saved.modes[mode].completed[index]);
   if(index===0){await page.getByRole('button',{name:'下一关',exact:true}).click();assert.equal(await page.evaluate(()=>window.__adventure.world.index),1);}else{assert.equal(await page.locator('.ending-people img').count(),3);await page.waitForFunction(()=>[...document.querySelectorAll('.ending-people img')].every(im=>im.complete&&im.naturalWidth>0));await page.getByRole('button',{name:'回到选关',exact:true}).click();}
  }

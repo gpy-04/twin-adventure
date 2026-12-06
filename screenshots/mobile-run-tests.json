@@ -1,0 +1,7 @@
+{
+  "passed": 2,
+  "results": [
+    "chromium: portrait CDP touch input moves all three supplied side-profile run rigs",
+    "webkit: portrait pointer input moves all three supplied side-profile run rigs"
+  ]
+}

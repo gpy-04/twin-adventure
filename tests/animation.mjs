@@ -10,7 +10,7 @@ for(const engine of [chromium,webkit]){
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://localhost:5180/?debug');await page.waitForFunction(()=>!!window.__adventure);
   const assets=await page.evaluate(async()=>{
-   const images={};await Promise.all(['boy','girl','tubao'].map(async n=>{const im=new Image();im.src=`./assets/${n}-rig.png`;await im.decode();images[n+'-rig']=im;}));
+   const images={};await Promise.all(['boy','girl','tubao'].flatMap(n=>['rig','run'].map(async v=>{const im=new Image();im.src=`./assets/${n}-${v}.png`;await im.decode();images[n+'-'+v]=im;})));
    const {drawCharacter}=await import('./render.js');
    const canvas=document.createElement('canvas');canvas.width=1100;canvas.height=760;
    const c=canvas.getContext('2d');c.fillStyle='#f2f2df';c.fillRect(0,0,1100,760);
@@ -24,7 +24,7 @@ for(const engine of [chromium,webkit]){
    window.__posePreview={images,drawCharacter};
    return {image:canvas.toDataURL(),widths:Object.values(images).map(im=>im.naturalWidth)};
   });
-  assert.deepEqual(assets.widths,[3520,3520,3520]);
+  assert.deepEqual(assets.widths.sort((a,b)=>a-b),[1920,1920,1920,3520,3520,3520]);
   if(engine===chromium)await fs.writeFile('screenshots/character-animation-poses.png',Buffer.from(assets.image.split(',')[1],'base64'));
   const name=engine.name();results.push(`${name}: three complete cutout atlases load and all action poses render`);
   await page.evaluate(()=>{window.__adventure.start('twins',1);window.__adventure.close();const g=window.__adventure.world;g.active=1;g.players[1].x=380;});

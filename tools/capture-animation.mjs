@@ -5,7 +5,7 @@ try{
  const page=await browser.newPage();await page.goto('http://localhost:5180/');
  const frames=await page.evaluate(async()=>{
   const {drawCharacter}=await import('./render.js'),images={};
-  await Promise.all(['boy','girl','tubao'].map(async n=>{const im=new Image();im.src=`./assets/${n}-rig.png`;await im.decode();images[n+'-rig']=im;}));
+  await Promise.all(['boy','girl','tubao'].flatMap(n=>['rig','run'].map(async v=>{const im=new Image();im.src=`./assets/${n}-${v}.png`;await im.decode();images[n+'-'+v]=im;})));
   const canvas=document.createElement('canvas');canvas.width=800;canvas.height=470;const c=canvas.getContext('2d'),frames=[];
   for(let i=0;i<62;i++){
    const time=i/20,jump=time>=1.2&&time<1.85,dead=time>=1.85;
