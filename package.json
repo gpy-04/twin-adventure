@@ -7,7 +7,7 @@
     "dev": "node serve.mjs",
     "build": "node tools/build.mjs",
     "test": "node --test tests/*.test.mjs",
-    "check": "node --check game.js && node --check world.js && node --check levels.js && node --check render.js"
+    "check": "node --check game.js && node --check story.js && node --check world.js && node --check levels.js && node --check render.js"
   },
   "devDependencies": {
     "playwright": "^1.65.2"

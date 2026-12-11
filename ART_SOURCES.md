@@ -1,6 +1,6 @@
 # 美术素材来源与许可
 
-整理日期：2026-12-06。运行时所有资源随网站本地提供，无外部素材请求。
+整理日期：2026-12-11。运行时所有资源随网站本地提供，无外部素材请求。
 
 ## 人物
 
@@ -29,3 +29,47 @@
 ## 背景
 
 依照家长最终选择，使用项目原有的柔和插画风 Canvas 背景，按九个章节分别绘制。未在交付版使用实景全景照片。选关页保留原来的立体地图。
+
+## 故事模式素材边界（新增需求）
+
+故事模式的城市、怪兽、变身光效和变身特写在公开部署版中均使用原创占位设计或本项目已有的 CC0 素材，不抓取、打包或热链奥特曼官方剧照、官方角色立绘、Logo、音频或视频。天天、夏夏、兔宝的家庭照片/三视图仍只作为家长提供的项目素材使用；“欧布奥特曼”“格丽乔奥特曼”在家庭自用草案中只作为玩法称呼，公开版应替换为原创的“城市守护者”形象与名称。
+
+故事模式新增的 `assets/boy-hero-v1.png`、`assets/girl-hero-v1.png` 与 `assets/tubao-magic-v4.png` 是通过 Canva 生图工具生成的项目立绘。兔宝最终版按用户提供的三视图与迭代审阅要求生成，保留小女孩面容、双辫与黄色蝴蝶结，再加入兔耳发箍、星月魔杖和月白粉色服装。v4 是故事模式选择卡、变身动画和实战使用的统一版本。未使用奥特曼官方图像或标识。
+
+兔宝 v4 生图结果：[Canva 媒体](https://www.canva.com/M/MAHdZHrdrKI?utm_source=OC-AaBlKrqBJJNF&utm_campaign=agent_connector_create_image_asset_opened)。
+
+兔宝的公开版变身形象采用原创“小兔魔法守护者”方向：保留兔宝的脸部、发型和主色，增加兔耳、短披风、星杖、护腕与可变的耳朵姿态；不使用任何官方角色服装、徽记、台词、变身音效或素材。城市中的怪兽使用项目现有 Quaternius Enemy / Crab 的 CC0 烘焙图集或新绘制的几何剪影，技能特效由 Canvas 程序绘制。
+
+## 可复核的工程技能参考（仅作实现参考，不是运行时依赖）
+
+- [`gamedev-skills/awesome-gamedev-agent-skills`](https://github.com/gamedev-skills/awesome-gamedev-agent-skills)：README 汇总 79 项游戏开发技能。本项目按其 Router 的自定义引擎路径保留现有 Canvas 架构，并挑选平台跳跃、关卡设计、game feel、素材、UI、输入和性能相关技能指导迭代；没有把整套技能或引擎加入网页运行时。
+
+以下页面用于核对浏览器游戏的动画循环、触控输入和高 DPI 适配；本项目仍保持纯前端 Canvas 实现，没有把外部框架或远程 CDN 加入交付包。
+
+- MDN《Anatomy of a video game》：https://developer.mozilla.org/en-US/docs/Games/Anatomy
+- MDN `requestAnimationFrame()`：https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame
+- MDN Pointer Events：https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events
+- MDN `devicePixelRatio`：https://developer.mozilla.org/en-US/docs/Web/API/Window/devicePixelRatio
+- Phaser 官方 GitHub（MIT，2D Canvas/WebGL 游戏框架，作为输入、场景与移动端适配的参考）：https://github.com/phaserjs/phaser
+- PixiJS 官方 GitHub（MIT，2D WebGL/Canvas 渲染参考）：https://github.com/pixijs/pixijs
+- PlayCanvas Engine 官方 GitHub（MIT，WebGL/WebGPU 参考；本项目不引入其 3D 引擎）：https://github.com/playcanvas/engine
+
+这些仓库的星数、版本和示例会变化，采用链接页面当前内容为准；没有把“高星”当作素材授权依据。真正加入公开版本的每一份图片、模型、音频和字体，仍需同时保留原始许可文件和来源 URL。
+
+## 后续公开素材候选（未打包，仅待逐包复核）
+
+- Kenney 许可说明：https://kenney.nl/support
+- Kenney Roguelike Modern City：https://kenney.nl/assets/roguelike-modern-city
+- Kenney Monster Builder Pack：https://kenney.nl/assets/monster-builder-pack
+
+Kenney 页面公开说明其资源按 CC0 释出，但在把任一压缩包加入仓库前仍要保留下载包中的许可文件，并核对具体资源包页面；本版当前没有把这些候选包作为故事模式的运行时依赖。
+
+
+## 故事角色能力参考
+
+- 圆谷官网欧布奥特曼角色页（武器/必杀技信息，仅参考战斗节奏，不复用名称或造型）：https://tsuburaya-prod.com/heroes/ultraman-orb
+- 圆谷官网格丽乔奥特曼角色页（防护、支援定位的参考）：https://tsuburaya-prod.com/heroes/ultrawoman-grigio
+- 圆谷官方同人指南：https://tsuburaya-prod.com/news/8599
+- 圆谷官方授权业务说明：https://tsuburaya-prod.com/business
+
+故事公开版据此采用原创、功能性角色设计：天天的快速光刃连射、夏夏的护盾救援、兔宝的小兔高跳与束缚技能；不使用官方角色名称、徽记、音效、台词或图像。上线前仍需为所有外部资源保留可核验的许可文件与来源。

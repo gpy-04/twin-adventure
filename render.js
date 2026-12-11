@@ -1,5 +1,5 @@
-import {W,H,FLOOR,REGIONS,GARDENS} from './levels.js?v=20261206-7';
-import {heightOf,gateOpen,moverAt,powered} from './world.js?v=20261206-7';
+import {W,H,FLOOR,REGIONS,GARDENS} from './levels.js?v=20261211-6';
+import {heightOf,gateOpen,moverAt,powered} from './world.js?v=20261211-6';
 const TAU=Math.PI*2;
 const C={ink:'#305143',grass:'#7da75b',cream:'#fff9e7',fire:'#f48351',ice:'#63bed6'};
 const rnd=n=>{let x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x);};

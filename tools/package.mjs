@@ -8,7 +8,7 @@ execFileSync(process.execPath,[path.join(root,'tools/build.mjs')],{cwd:root,stdi
 const out=path.join(root,'dist'),stage=path.join(out,'双子奇遇-家庭版');
 await fs.rm(stage,{recursive:true,force:true});
 await fs.mkdir(stage,{recursive:true});
-const files=['README.md','VERIFICATION.md','FEEL_TUNING.md','ART_SOURCES.md','关卡合理性审查.md','技能与合作设计.md','关卡企划大纲.md','兔宝的秘密花园-游戏企划.md','index.html','style.css','game.js','world.js','render.js','levels.js','sw.js','manifest.webmanifest','icon.svg','icon.png','serve.mjs','启动游戏.cmd','package.json','package-lock.json'];
+const files=['README.md','VERIFICATION.md','FEEL_TUNING.md','ART_SOURCES.md','关卡合理性审查.md','技能与合作设计.md','关卡企划大纲.md','兔宝的秘密花园-游戏企划.md','index.html','style.css','game.js','story.js','world.js','render.js','levels.js','sw.js','manifest.webmanifest','icon.svg','icon.png','serve.mjs','启动游戏.cmd','package.json','package-lock.json'];
 for(const file of files)await fs.copyFile(path.join(root,file),path.join(stage,file));
 for(const dir of ['assets','tests','tools'])await fs.cp(path.join(root,dir),path.join(stage,dir),{recursive:true});
 await fs.mkdir(path.join(stage,'dist'),{recursive:true});

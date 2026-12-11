@@ -11,7 +11,7 @@ for(const engine of [chromium,webkit]){
   const response=await page.goto(url+'?debug');assert.equal(response.status(),200);
   await page.waitForFunction(()=>!!window.__adventure?.view);await page.evaluate(()=>{window.__adventure.start('twins',2);window.__adventure.close();});
   assert.equal(await page.evaluate(()=>window.__adventure.world.level.layoutVersion),5,'latest authored layout is live');
-  assert.ok((await response.text()).includes('20261206-7'),'latest entry module is live');
+  assert.ok((await response.text()).includes('20261211-6'),'latest entry module is live');
   await page.waitForFunction(()=>document.getElementById('partner-avatar').querySelector('img')?.naturalWidth>0);
   await page.keyboard.down('ArrowRight');await page.waitForTimeout(250);await page.keyboard.up('ArrowRight');
   assert.ok(await page.evaluate(()=>window.__adventure.world.players[0].x)>140);
@@ -21,11 +21,13 @@ for(const engine of [chromium,webkit]){
   await page.evaluate(()=>{window.__adventure.start('rabbit',2);window.__adventure.close();});await page.keyboard.press('KeyJ');assert.equal(await page.evaluate(()=>window.__adventure.world.players[0].form),'bunny');
   for(const name of ['boy','girl','tubao'])for(const kind of ['rig','run']){const asset=await context.request.get(url+`assets/${name}-${kind}.png`);assert.equal(asset.status(),200);assert.ok((await asset.body()).length>10000);}
   for(const name of ['enemy-bee','enemy-beetle','tex-mossy_rock','tex-wood_planks']){const asset=await context.request.get(url+`assets/${name}.png`);assert.equal(asset.status(),200);assert.ok((await asset.body()).length>1000);}
+  for(const name of ['boy-hero-v1','girl-hero-v1','tubao-magic-v4']){const asset=await context.request.get(url+`assets/${name}.png`);assert.equal(asset.status(),200);assert.ok((await asset.body()).length>10000,`${name} art should load`);}
   await page.evaluate(()=>{window.__adventure.start('twins',10);window.__adventure.close();});
   assert.equal(await page.evaluate(()=>window.__adventure.world.level.movers[0].requires.length),2);
-  await page.evaluate(async()=>{await navigator.serviceWorker.ready;const expected=['boy','girl','tubao'].flatMap(n=>['rig','run'].map(k=>new URL(`assets/${n}-${k}.png`,location.href).href));for(let i=0;i<150;i++){if((await caches.keys()).includes('twin-adventure-v13')&&(await Promise.all(expected.map(u=>caches.match(u)))).every(Boolean))return;await new Promise(r=>setTimeout(r,100));}throw Error('Latest animation cache not ready');});
+  await page.evaluate(async()=>{await navigator.serviceWorker.ready;const expected=[...['boy','girl','tubao'].flatMap(n=>['rig','run'].map(k=>new URL(`assets/${n}-${k}.png`,location.href).href)),...['boy-hero-v1','girl-hero-v1','tubao-magic-v4'].map(n=>new URL(`assets/${n}.png`,location.href).href)];for(let i=0;i<150;i++){if((await caches.keys()).includes('twin-adventure-v19')&&(await Promise.all(expected.map(u=>caches.match(u)))).every(Boolean))return;await new Promise(r=>setTimeout(r,100));}throw Error('Latest character art cache not ready');});
   assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);console.log(`${engine.name()}: online checks passed`);await context.setOffline(true);await page.goto(url);await page.locator('[data-mode="rabbit"]').click();assert.equal(await page.locator('.level-button').count(),15);
-  results.push(`${engine.name()}: public HTTPS, layout 5, latest module, play, elemental cast, save/reload, both modes, three screen sizes, run/rig/enemy/material assets, dual-powered lift and v13 offline reload passed`);
+  await page.locator('[data-mode="story"]').click();await page.locator('[data-story-hero="rabbit"]').click();await page.waitForFunction(()=>document.querySelector('.hero-portrait')?.naturalWidth>0);
+  results.push(`${engine.name()}: public HTTPS, layout 5, latest module, play, elemental cast, save/reload, both modes, three screen sizes, run/rig/enemy/material assets, three story portraits, v19 offline cache and dual-powered lift passed`);
  }finally{await browser.close();}
 }
-await fs.writeFile(`screenshots/deployed-${process.env.GAME_REPORT||'github'}-tests.json`,JSON.stringify({date:'2026-12-06',url,passed:results.length,results},null,2));console.log(results.join('\n'));
+await fs.writeFile(`screenshots/deployed-${process.env.GAME_REPORT||'github'}-tests.json`,JSON.stringify({date:'2026-12-11',url,passed:results.length,results},null,2));console.log(results.join('\n'));
