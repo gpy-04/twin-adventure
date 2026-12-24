@@ -1,9 +1,25 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
 
-const browser = await chromium.launch({ headless: true });
+const target = process.env.GAME_URL || 'http://localhost:5180/';
+let browser;
+let server;
 try {
-  const target = process.env.GAME_URL || 'http://localhost:5180/';
+  if (!process.env.GAME_URL) {
+    let available = false;
+    try { available = (await fetch(target)).ok; } catch {}
+    if (!available) {
+      server = spawn(process.execPath, ['serve.mjs'], { cwd: process.cwd(), env: { ...process.env, PORT: '5180' }, stdio: 'ignore' });
+      for (let attempt = 0; attempt < 50 && !available; attempt++) {
+        if (server.exitCode !== null) break;
+        try { available = (await fetch(target)).ok; } catch {}
+        if (!available) await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      assert.ok(available, 'local preview server should start for the story motion test');
+    }
+  }
+  browser = await chromium.launch({ headless: true });
   for (const scenario of [
     { name: 'desktop', viewport: { width: 1280, height: 800 }, reducedMotion: 'no-preference' },
     { name: 'mobile reduced-motion', viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }
@@ -58,5 +74,6 @@ try {
     await context.close();
   }
 } finally {
-  await browser.close();
+  await browser?.close();
+  server?.kill();
 }
