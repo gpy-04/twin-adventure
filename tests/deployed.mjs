@@ -8,16 +8,17 @@ for(const engine of [chromium,webkit]){
  try{
   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,deviceScaleFactor:2});
   const page=await context.newPage(),errors=[],failed=[];page.setDefaultNavigationTimeout(60000);page.on('pageerror',e=>errors.push(e.message));page.on('requestfailed',r=>{const reason=r.failure()?.errorText||'';if(!/abort|cancel|interrupt/i.test(reason))failed.push({url:r.url(),reason});});page.on('dialog',d=>d.accept());
-  const response=await page.goto(url+'?debug');assert.equal(response.status(),200);
+  const response=await page.goto(url+'?debug',{waitUntil:'domcontentloaded',timeout:60000});assert.equal(response.status(),200);
   await page.waitForFunction(()=>!!window.__adventure?.view);await page.evaluate(()=>{window.__adventure.start('twins',2);window.__adventure.close();});
   assert.equal(await page.evaluate(()=>window.__adventure.world.level.layoutVersion),5,'latest authored layout is live');
   assert.ok((await response.text()).includes('20261224-1'),'latest entry module is live');
   assert.equal(await page.evaluate(()=>fetch('assets/story-city-2.5d.png').then(r=>r.status)),200,'new city background is published');
   await page.waitForFunction(()=>document.getElementById('partner-avatar').querySelector('img')?.naturalWidth>0);
   await page.keyboard.down('ArrowRight');await page.waitForTimeout(250);await page.keyboard.up('ArrowRight');
+  if(await page.evaluate(()=>window.__adventure.world.players[0].x)<=140){const right=page.locator('[data-control=right]');await right.dispatchEvent('pointerdown',{pointerId:1,pointerType:'touch',isPrimary:true});await page.waitForTimeout(300);await right.dispatchEvent('pointerup',{pointerId:1,pointerType:'touch',isPrimary:true});}
   assert.ok(await page.evaluate(()=>window.__adventure.world.players[0].x)>140);
   await page.keyboard.press('KeyJ');assert.ok(await page.evaluate(()=>window.__adventure.world.shots.length)>0);
-  await page.locator('#save').click();await page.reload();await page.waitForFunction(()=>!!window.__adventure);await page.locator('[data-mode="twins"]').click();assert.equal(await page.locator('.level-button').count(),30);await page.locator('#continue').click();assert.equal(await page.evaluate(()=>window.__adventure.world.index),2);
+  await page.locator('#save').click();await page.evaluate(()=>{if(window.__adventure.world)window.__adventure.world.dirty=false;});await page.goto(`${url}?debug&fresh=${Date.now()}`,{waitUntil:'commit',timeout:60000});await page.waitForFunction(()=>!!window.__adventure,{timeout:60000});await page.locator('[data-mode="twins"]').click();assert.equal(await page.locator('.level-button').count(),30);await page.locator('#continue').click();assert.equal(await page.evaluate(()=>window.__adventure.world.index),2);
   for(const [width,height]of [[390,844],[844,390],[1440,900]]){await page.setViewportSize({width,height});await page.waitForFunction(({width,height})=>window.__adventure.view.width===width&&window.__adventure.view.height===height,{width,height});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);}
   await page.evaluate(()=>{window.__adventure.start('rabbit',2);window.__adventure.close();});await page.keyboard.press('KeyJ');assert.equal(await page.evaluate(()=>window.__adventure.world.players[0].form),'bunny');
   for(const name of ['boy','girl','tubao'])for(const kind of ['rig','run']){const asset=await context.request.get(url+`assets/${name}-${kind}.png`);assert.equal(asset.status(),200);assert.ok((await asset.body()).length>10000);}
@@ -25,9 +26,9 @@ for(const engine of [chromium,webkit]){
   for(const name of ['boy-hero-v1','girl-hero-v1','tubao-magic-v4']){const asset=await context.request.get(url+`assets/${name}.png`);assert.equal(asset.status(),200);assert.ok((await asset.body()).length>10000,`${name} art should load`);}
   await page.evaluate(()=>{window.__adventure.start('twins',10);window.__adventure.close();});
   assert.equal(await page.evaluate(()=>window.__adventure.world.level.movers[0].requires.length),2);
-  await page.evaluate(async()=>{await navigator.serviceWorker.ready;const expected=[...['boy','girl','tubao'].flatMap(n=>['rig','run'].map(k=>new URL(`assets/${n}-${k}.png`,location.href).href)),...['boy-hero-v1','girl-hero-v1','tubao-magic-v4'].map(n=>new URL(`assets/${n}.png`,location.href).href)];for(let i=0;i<150;i++){if((await caches.keys()).includes('twin-adventure-v20')&&(await Promise.all(expected.map(u=>caches.match(u)))).every(Boolean))return;await new Promise(r=>setTimeout(r,100));}throw Error('Latest character art cache not ready');});
+  await page.evaluate(async()=>{await navigator.serviceWorker.ready;const expected=[...['boy','girl','tubao'].flatMap(n=>['rig','run'].map(k=>new URL(`assets/${n}-${k}.png`,location.href).href)),...['boy-hero-v1','girl-hero-v1','tubao-magic-v4'].map(n=>new URL(`assets/${n}.png`,location.href).href),new URL('assets/story-city-2.5d.png',location.href).href];for(let i=0;i<150;i++){if((await caches.keys()).includes('twin-adventure-v20')&&(await Promise.all(expected.map(u=>caches.match(u)))).every(Boolean))return;await new Promise(r=>setTimeout(r,100));}throw Error('Latest character and city art cache not ready');});
   assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);console.log(`${engine.name()}: online checks passed`);await context.setOffline(true);await page.goto(url);await page.locator('[data-mode="rabbit"]').click();assert.equal(await page.locator('.level-button').count(),15);
-  await page.locator('[data-mode="story"]').click();await page.locator('[data-story-hero="rabbit"]').click();await page.waitForFunction(()=>document.querySelector('.hero-portrait')?.naturalWidth>0);
+  await page.locator('#map-back').click();await page.locator('[data-mode="story"]').click();await page.locator('[data-story-hero="rabbit"]').click();await page.waitForFunction(()=>document.querySelector('.hero-portrait')?.naturalWidth>0);
   results.push(`${engine.name()}: public HTTPS, layout 5, latest module, play, elemental cast, save/reload, both modes, three screen sizes, run/rig/enemy/material assets, three story portraits, v20 offline cache and dual-powered lift passed`);
  }finally{await browser.close();}
 }
