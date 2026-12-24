@@ -21,6 +21,7 @@ let game=null,mode='twins',screen='home',paused=false,last=performance.now(),acc
 const keys=new Set(),pointers=new Map();
 const images={};for(const n of ['boy','girl','tubao'])for(const v of ['front','rig','run']){const im=new Image();im.src=`./assets/${n}-${v}.png`;images[n+'-'+v]=im;}
 for(const n of ['enemy-slime','enemy-beetle','enemy-bee','enemy-ghost','prop-rock','tex-mossy_rock','tex-forest_floor','tex-wood_planks','tex-rock_face']){const im=new Image();im.src=`./assets/${n}.png`;images[n]=im;}
+for(const n of ['chapter-forest','chapter-creek','chapter-workshop','chapter-cloud','chapter-crystal','chapter-sunset','chapter-garden','chapter-hollow','chapter-moon']){const im=new Image();im.src=`./assets/${n}.jpg`;images[n]=im;}
 const renderer=createRenderer($('world'),images);
 let story=null;
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));storageOkay=true;return true;}catch{storageOkay=false;toast('没有保存成功：浏览器存储不可用，请先备份存档。');return false;}}
