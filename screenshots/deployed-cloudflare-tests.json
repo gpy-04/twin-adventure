@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-06",
+  "date": "2026-12-25T07:21:49.809Z",
   "url": "https://twin-adventure.pages.dev/",
   "passed": 2,
   "results": [
-    "chromium: public HTTPS, layout 4, latest module, play, elemental cast, save/reload, both modes, three screen sizes, run/rig/enemy/material assets, dual-powered lift and v10 offline reload passed",
-    "webkit: public HTTPS, layout 4, latest module, play, elemental cast, save/reload, both modes, three screen sizes, run/rig/enemy/material assets, dual-powered lift and v10 offline reload passed"
+    "chromium: public HTTPS, layout 8, latest module, play, elemental cast, save/reload, both modes, three screen sizes, six high-detail motion atlases, run/rig/enemy/material assets, three story portraits, v26 offline cache and dual-powered lift passed",
+    "webkit: public HTTPS, layout 8, latest module, play, elemental cast, save/reload, both modes, three screen sizes, six high-detail motion atlases, run/rig/enemy/material assets, three story portraits, v26 offline cache and dual-powered lift passed"
   ]
 }

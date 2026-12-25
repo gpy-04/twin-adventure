@@ -1,4 +1,5 @@
-export const W=1440,H=810,FLOOR=650;
+export const W=3000,H=810,FLOOR=650;
+const DESIGN_W=1440;
 export const REGIONS=[['森林入口','#a8cf9b'],['溪谷灯塔','#90c9c8'],['树屋工坊','#c5b888'],['风铃云顶','#b7cbdc'],['星光洞穴','#b8b0d4'],['回家的星桥','#e5c38c']];
 export const GARDENS=[['胡萝卜花园','#b4d4a3'],['树洞工坊','#ccba96'],['月光花园','#b9bed8']];
 const twinNames=['森林里的第一次出发','红色与蓝色的小池塘','第一道冰火印记','你先过去，我等你','树屋前的约定','藏在冰里的路','冻住一小段瀑布','火炬会记得你','两条路，一个终点','森林的第一盏灯','会听话的升降台','给齿轮降降温','温暖的动力室','木箱里的小秘密','大树肚子里的机器','先看看风往哪吹','冰面上的慢动作','云上的摆渡船','藏起来的冰火印记','云端的双子风铃','洞穴会反射光','两块镜子的答案','花苞里的通路','水下藏着一把钥匙','星光温室','回家的路变了','这一次换我帮你','两把钥匙的距离','最后的星桥','天天和夏夏，一起回家'];
@@ -9,7 +10,7 @@ function item(l,x,y,type,id){if(!id){let n=l.items.length;while(l.items.some(s=>
 function pool(l,x,w,type){l.pools.push({x,y:FLOOR,w,type});}
 function target(l,x,y,element,kind='seal'){const id=`t${l.targets.length}`;l.targets.push({id,x,y,element,kind});return id;}
 function elementGate(l,x,element,kind='crystal'){const id=target(l,x,FLOOR-40,element,kind);l.gates.push({x:x-16,y:250,w:32,h:400,target:id,element,kind});return id;}
-function pressureGate(l,x,px,{crate=false,leverX=x+110,bridge=false}={}){const id=`p${l.plates.length}`;l.plates.push({id,x:px,y:FLOOR,w:64,heavy:crate});const latch=`l${l.levers.length}`;l.levers.push({id:latch,x:leverX,y:FLOOR,auto:!crate});if(bridge){l.floor=[slab(0,FLOOR,x,200),slab(x+280,FLOOR,W-x-280,200)];l.bridges.push({x,y:FLOOR,w:280,h:30,plate:id,latch});}else l.gates.push({x,y:240,w:32,h:410,plate:id,latch,kind:'wood'});if(crate)l.crates.push({id:`c${l.crates.length}`,x:px-105,y:FLOOR,w:46,h:46});return latch;}
+function pressureGate(l,x,px,{crate=false,leverX=x+110,bridge=false}={}){const id=`p${l.plates.length}`;l.plates.push({id,x:px,y:FLOOR,w:64,heavy:crate});const latch=`l${l.levers.length}`;l.levers.push({id:latch,x:leverX,y:FLOOR,auto:!crate});if(bridge){l.floor=[slab(0,FLOOR,x,200),slab(x+280,FLOOR,DESIGN_W-x-280,200)];l.bridges.push({x,y:FLOOR,w:280,h:30,plate:id,latch});}else l.gates.push({x,y:240,w:32,h:410,plate:id,latch,kind:'wood'});if(crate)l.crates.push({id:`c${l.crates.length}`,x:px-105,y:FLOOR,w:46,h:46});return latch;}
 function upperExit(l,y=430){l.platforms.push(slab(1020,540,150),slab(1170,y,270));l.doors.forEach(d=>d.y=y);}
 function twinLevel(i){const l=base('twins',i);const phase=i%5;
  l.doors=[{x:1300,y:FLOOR,type:0},{x:1380,y:FLOOR,type:1}];
@@ -85,8 +86,8 @@ function rabbitLevel(i){const l=base('rabbit',i);l.mission='兔形钻洞和高�
 // Authored routes: each entry is a different silhouette and required traversal.
 // The key on the marked perch makes these routes part of completion, not scenery.
 const TWIN_TRAILS=[
- ['草坡初遇',[[310,545],[490,445]],'far'],
- ['池畔跳石',[[580,520],[1040,410]],'far'],
+ ['草坡初遇',[[280,560],[430,520],[580,500],[730,455],[900,455]],'high'],
+ ['池畔跳石',[[330,540],[490,500],[650,500],[810,450],[970,450],[1130,490]],'far'],
  ['印记树梢',[[360,540],[520,480],[680,480],[840,420]],'high'],
  ['树冠折返',[[1050,540],[880,455],[710,370],[530,285]],'return'],
  ['林间望台',[[320,540],[480,500],[640,500],[800,440],[960,440]],'high'],
@@ -122,10 +123,10 @@ function installTrail(l,definition,rabbit=false){
  const trailWidth=rabbit?180:150;
  for(const [j,p]of l.trail.entries())l.platforms.push({...slab(p.x-trailWidth/2,p.y,trailWidth,32),trail:true,perch:j});
  const top=l.trail.at(-1);l.routeKey=`${l.id}-trail-key`;
- item(l,top.x,top.y-(rabbit?23:32),'key',l.routeKey);l.requiredKey=true;
+ item(l,top.x,top.y-(rabbit?23:32),'key',l.routeKey);l.items.at(-1).trailPerch=l.trail.length-1;l.items.at(-1).trailDx=0;l.items.at(-1).trailDy=rabbit?-23:-32;l.requiredKey=true;
  // Gems follow the actual silhouette rather than repeating the same two positions.
  l.items=l.items.filter(s=>!['gem0','gem1','star','carrot'].includes(s.type));
- l.trail.forEach((p,j)=>item(l,p.x+(j%2?25:-25),p.y-(rabbit?25:34),rabbit?'carrot':j%2?'gem1':'gem0'));
+ l.trail.forEach((p,j)=>{item(l,p.x+(j%2?25:-25),p.y-(rabbit?40:34),rabbit?'carrot':j%2?'gem1':'gem0');l.items.at(-1).trailPerch=j;l.items.at(-1).trailDx=j%2?25:-25;l.items.at(-1).trailDy=rabbit?-40:-34;});
  if(finish==='high'){
   l.platforms.at(-1).x=top.x-95;l.platforms.at(-1).w=190;
   l.doors.forEach((d,j)=>{d.x=top.x+(rabbit?0:j?38:-38);d.y=top.y;});
@@ -137,33 +138,33 @@ function installTrail(l,definition,rabbit=false){
  l.mission=`${name} · ${direction}`;
 }
 function redesignTwins(l,i){
- // Teach movement and element pools before introducing mandatory climbing.
- if(i<2){const def=TWIN_TRAILS[i];l.routeName=def[0];l.platforms=def[1].map(([x,y])=>slab(x-65,y,130,32));l.items=l.items.filter(s=>s.type==='star');def[1].forEach(([x,y],j)=>item(l,x,y-34,j%2?'gem1':'gem0'));return;}
+ // Teach movement and element pools during the opening climbs.
+ if(i<2){installTrail(l,TWIN_TRAILS[i]);return;}
  const definition=TWIN_TRAILS[i];installTrail(l,definition);
  // The reflection puzzle keeps its floor-level mirrors and seals.
  if(i===20){l.mirrors=[];l.targets=[];for(const d of l.doors){const x=d.x-160;l.mirrors.push({x,y:614,w:34,h:50,dir:-1});d.target=target(l,x,485,d.type);}}
  if(i===18){for(const d of l.doors)l.targets.find(t=>t.id===d.target).y=d.y-130;}
 }
 const RABBIT_TRAILS=[
- ['花园初探',[[800,480],[1030,310]],'far'],
- ['胡萝卜花架',[[790,480],[1020,340],[1230,470]],'far'],
- ['货箱后的枝丫',[[760,480],[970,340]],'far'],
- ['脚印回环',[[1110,480],[890,340],[670,200]],'far'],
- ['花园拱顶',[[800,480],[1020,340],[1220,200]],'far'],
- ['树洞上层',[[780,480],[1000,340],[1220,200]],'far'],
- ['木箱树冠',[[1120,480],[900,340],[680,200]],'far'],
- ['风车检修道',[[850,480],[1070,340],[1250,200]],'far'],
- ['升降台花廊',[[810,480],[1030,340],[810,200]],'far'],
- ['野餐篮线索',[[1100,480],[880,340],[660,200]],'far'],
- ['月光花瓣',[[835,480],[1095,365]],'high'],
- ['池畔月台',[[800,480],[1020,340],[1220,200]],'high'],
- ['货运星塔',[[1100,480],[880,340],[660,200]],'high'],
- ['月光折桥',[[780,480],[1000,340],[1220,200]],'high'],
- ['树顶野餐',[[800,480],[1020,340],[1240,200]],'high']
+ ['花园初探',[[650,550],[790,500],[930,430],[1070,360],[1210,300]],'far'],
+ ['胡萝卜花架',[[790,480],[900,410],[1020,340],[1120,400],[1230,470]],'far'],
+ ['货箱后的枝丫',[[760,480],[850,410],[970,340],[1060,420],[1140,350]],'far'],
+ ['脚印回环',[[1110,480],[1000,420],[890,340],[780,270],[670,200]],'far'],
+ ['花园拱顶',[[800,480],[900,410],[1020,340],[1120,270],[1220,200]],'far'],
+ ['树洞上层',[[780,480],[860,430],[1000,340],[1100,250],[1220,200]],'far'],
+ ['木箱树冠',[[1120,480],[1020,420],[900,340],[800,270],[680,200]],'far'],
+ ['风车检修道',[[850,480],[960,420],[1070,340],[1160,410],[1250,480]],'far'],
+ ['升降台花廊',[[810,480],[900,400],[1030,340],[920,270],[810,200]],'far'],
+ ['野餐篮线索',[[1100,480],[1000,420],[880,340],[780,270],[660,200]],'far'],
+ ['月光花瓣',[[835,480],[960,420],[1095,365],[1190,300],[1300,270]],'high'],
+ ['池畔月台',[[800,480],[900,410],[1020,340],[1120,270],[1220,200]],'high'],
+ ['货运星塔',[[1100,480],[1020,420],[880,340],[780,270],[660,200]],'high'],
+ ['月光折桥',[[780,480],[880,430],[1000,340],[1100,270],[1220,200]],'high'],
+ ['树顶野餐',[[800,480],[920,420],[1040,340],[1140,270],[1240,200]],'high']
 ];
 function redesignRabbit(l,i){
  const definition=RABBIT_TRAILS[i];
- if(i===0){l.routeName=definition[0];return;}
+ if(i===0){installTrail(l,definition,true);return;}
  installTrail(l,definition,true);
  const tunnel=l.gates.find(g=>g.kind==='tunnel');
  // Preserve tutorial/test landmarks, vary the other burrows in position and length.
@@ -200,7 +201,7 @@ function designChallenge(l){
   if(i===7||i===9){const a=l.targets.filter(t=>!l.doors.some(d=>d.target===t.id));if(a[1])a[1].requires=[a[0].id];l.triggerOrder=a.map(t=>t.id);labelGoal('按地面上 1 → 2 的元素顺序启动装置，已经启动的装置会一直记住。');}
  }
  if(r===2){removeTrailKey();const id='roof-power';l.levers.push({id,x:top.x,y:top.y,auto:false});l.requiredLatches.push(id);l.goal={kind:'lever',id};labelGoal('登上检修平台，亲手拉下屋顶动力把手，再前往出口。');
-  if(i===10){l.platforms=l.platforms.filter(p=>p.perch!==1);l.movers=[{id:'lift',x:550,y:540,w:150,h:26,axis:'y',range:110,speed:.9}];l.trail[1].mover='lift';labelGoal('中间一段没有固定台阶，等升降台下降，跳上去，再随它升到右侧货架。');}
+  if(i===10){l.platforms=l.platforms.filter(p=>p.perch!==1);l.movers=[{id:'lift',x:465,y:540,w:150,h:26,axis:'y',range:110,speed:.9}];l.trail[1].mover='lift';labelGoal('中间一段没有固定台阶，等升降台下降，跳上去，再随它升到右侧货架。');}
   if(i===13||i===14){for(const p of l.plates)p.crateOnly=true;labelGoal('齿轮压板只接受木箱的重量，伙伴站上去不会开门。');}
   if(i===12){const a=l.targets.filter(t=>['boiler','gear'].includes(t.kind));if(a[1])a[1].requires=[a[0].id];}
  }
@@ -244,7 +245,7 @@ function refineSkillsAndExit(l){
     const used=new Set(l.targets.filter(t=>t.utility&&t.routePerch!==undefined).map(t=>t.routePerch));
     const perch=[1,2,0].find(j=>j<l.trail.length&&!used.has(j));
     const platform=l.platforms.find(p=>p.perch===perch);
-    if(platform){platform.target=id;platform.kind=element===1?'frozen':'drawbridge';device.effect=element===1?'stair':'bridge';device.effectLabel=element===1?'凝出冰阶，补上登高路线':'启动绞盘，展开木桥';device.routePerch=perch;device.destination={x:platform.x+platform.w/2,y:platform.y};const from=l.trail[perch-1];if(from){device.sourcePerch=perch-1;device.x=from.x+40;device.y=from.y-38;}}
+    if(platform){platform.target=id;platform.kind=element===1?'frozen':'drawbridge';device.effect=element===1?'stair':'bridge';device.effectLabel=element===1?'凝出冰阶，补上登高路线':'启动绞盘，展开木桥';device.routePerch=perch;device.destination={x:platform.x+platform.w/2,y:platform.y};}
    }
    if(element===1){const p=l.pools.find(p=>p.type==='water');if(p&&!p.freezeTarget)p.freezeTarget=id;}
    l.requiredTargets.push(id);
@@ -351,4 +352,66 @@ function finalizeBrief(l){
 }
 export const TWIN_LEVELS=twinNames.map((_,i)=>twinLevel(i));
 export const RABBIT_LEVELS=rabbitNames.map((_,i)=>rabbitLevel(i));
+function expandRoute(l){
+ // Every authored level, including the opening tutorials, uses a real climb.
+ if(!l.trail?.length){l.layoutVersion=8;return;}
+ const scale=2.1,anchor=360,stretch=x=>x<=anchor?x:anchor+(x-anchor)*scale;
+ const scaleSpan=(list,scaleWidths=true)=>{for(const s of list||[]){const oldX=s.x,oldW=s.w;if(Number.isFinite(oldX)){s.x=stretch(oldX);if(scaleWidths&&Number.isFinite(oldW))s.w=stretch(oldX+oldW)-s.x;}}};
+ // Keep water/fire gaps within a fair jump width; their positions still expand
+ // with the longer course, while chapter-specific jumps remain about timing.
+ scaleSpan(l.pools,false);
+ for(const key of ['gates','plates','bridges','movers','winds','ice','mirrors'])scaleSpan(l[key]);
+ scaleSpan(l.platforms,false);
+ for(const s of l.items||[])s.x=stretch(s.x);
+ for(const s of l.doors||[])s.x=stretch(s.x);
+ for(const s of l.targets||[]){s.x=stretch(s.x);if(s.destination)s.destination.x=stretch(s.destination.x);}
+ // Put each gate's small seal on the approach side. Scaling the gate width
+ // creates a wider collision slab, so a seal left at its centre is occluded.
+ for(const gate of l.gates||[])if(gate.target){const seal=l.targets.find(t=>t.id===gate.target);if(seal)seal.x=gate.x-20;}
+ for(const s of l.levers||[])s.x=stretch(s.x);
+ for(const s of l.crates||[])s.x=stretch(s.x);
+ for(const s of l.trail||[])s.x=stretch(s.x);
+ for(const s of l.circuits||[])for(const a of s.anchors||[])a.x=stretch(a.x);
+ for(const s of l.enemies||[]){s.x=stretch(s.x);s.min=stretch(s.min);s.max=stretch(s.max);}
+ for(const s of l.movers||[])if(s.axis==='x')s.range*=scale;
+ for(const s of l.floor||[]){if(s.x===0&&s.w>=W){s.w=W;continue;}const oldX=s.x,oldEnd=s.x+s.w;s.x=stretch(oldX);s.w=oldEnd>=DESIGN_W-1?W-s.x:stretch(oldEnd)-s.x;}
+ const trail=l.trail;
+ const oldTrail=trail.map(p=>({...p})),oldPads=(l.platforms||[]).filter(p=>p.trail).sort((a,b)=>a.perch-b.perch);
+ for(const p of oldPads){p.w=l.mode==='rabbit'?150:118;p.x=oldTrail[p.perch].x-p.w/2;p.y=oldTrail[p.perch].y;}
+ const originalToExpanded=new Map(),expanded=[],extraPlatforms=[];
+ let trigger=Math.max(1,Math.floor((oldTrail.length-1)*.48));trigger=Math.min(oldTrail.length-2,trigger);
+ const stageId=`${l.id}-star-sprout`,stageKind=(l.mode==='rabbit'?['leaf','gear','moon'][l.region]:['leaf','ice','gear','cloud','prism','star'][l.region]);
+ for(let i=0;i<oldTrail.length;i++){
+  originalToExpanded.set(i,expanded.length);expanded.push({...oldTrail[i],perch:expanded.length});
+  if(i>=oldTrail.length-1)continue;
+  const a=oldTrail[i],b=oldTrail[i+1];
+  // Four short legs per authored span turn a quick staircase into a readable
+  // climb. A small theme-specific rise/dip gives each chapter its own rhythm.
+  const gap=Math.abs(b.x-a.x),pieces=Math.max(4,Math.ceil(gap/180)),amplitude=l.mode==='rabbit'?[34,44,52][l.region]:[34,38,42,52,44,36][l.region];
+  const sign=(l.region===0||l.region===5?-1:1)*(i%2?-1:1);
+  for(let n=1;n<pieces;n++){const portion=n/pieces,perch=expanded.length,stage=i>=trigger;const wave=Math.sin(Math.PI*portion)*amplitude*sign;const p={x:a.x+(b.x-a.x)*portion,y:a.y+(b.y-a.y)*portion+wave,stageId:stage?stageId:null,perch};expanded.push(p);extraPlatforms.push({x:p.x-(l.mode==='rabbit'?112:104)/2,y:p.y,w:l.mode==='rabbit'?112:104,h:32,trail:true,perch,stageId:stage?stageId:null,kind:stage?stageKind:'rail'});}
+ }
+ for(const p of oldPads){const oldPerch=p.perch;p.perch=originalToExpanded.get(oldPerch);p.x=expanded[p.perch].x-p.w/2;if(oldPerch>trigger){p.stageId=stageId;p.kind=stageKind;expanded[p.perch].stageId=stageId;}}
+ for(const t of l.targets||[])if(Number.isInteger(t.sourcePerch))t.sourcePerch=originalToExpanded.get(t.sourcePerch);
+ for(const s of l.items||[])if(Number.isInteger(s.trailPerch))s.trailPerch=originalToExpanded.get(s.trailPerch);
+ l.platforms.push(...extraPlatforms);l.trail=expanded;
+ // Both partners need a wide, readable landing at a shared summit.
+ const lastPad=l.platforms.find(p=>p.trail&&p.perch===l.trail.length-1);if(lastPad){lastPad.w=l.mode==='rabbit'?225:205;lastPad.x=l.trail.at(-1).x-lastPad.w/2;}
+ if(l.finish==='high'&&lastPad){for(const [j,d]of l.doors.entries()){d.x=l.trail.at(-1).x+(l.mode==='rabbit'?0:(j?30:-30));d.y=l.trail.at(-1).y;const t=l.targets.find(t=>t.id===d.target);if(t){t.x=d.x;t.y=d.y-38;}}}
+ if(l.mode==='rabbit'&&lastPad){const summit=l.trail.at(-1);l.platforms=l.platforms.filter(p=>p===lastPad||!p.trail||p.x>=lastPad.x+lastPad.w||p.x+p.w<=lastPad.x||p.y>=summit.y-3||p.y<summit.y-82);}
+ if(l.mode==='rabbit'&&l.finish==='high'&&lastPad){lastPad.x=l.trail.at(-1).x-95;lastPad.w=280;const landingX=l.trail.at(-1).x+130;l.doors[0].x=landingX;const lever=l.levers.find(v=>v.id==='high');if(lever){lever.x=landingX;lever.y=lastPad.y;}}
+ if(l.finish==='far'&&l.mode==='twins'){const x=Math.min(W-230,l.trail.at(-1).x+140);l.doors.forEach((d,j)=>{d.x=x+j*90;const t=l.targets.find(t=>t.id===d.target);if(t){t.x=d.x;t.y=d.y-38;}});}
+ for(const s of l.items||[])if(Number.isInteger(s.trailPerch)){const p=expanded[s.trailPerch];s.x=p.x+(s.trailDx||0);s.y=p.y+(s.trailDy||0);}
+ const at=expanded[originalToExpanded.get(trigger)],sprout={id:stageId,x:at.x,y:at.y-(l.mode==='rabbit'?18:38),type:'starbud'};
+ l.items.push(sprout);l.requiredItems=[...(l.requiredItems||[]),stageId];
+ const stagePlatforms=l.platforms.filter(p=>p.stageId===stageId);
+ l.stageShift={id:stageId,kind:stageKind,label:({leaf:'藤蔓回廊',ice:'冰瀑回响',gear:'星轮升起',cloud:'云路翻涌',prism:'折光晶阶',star:'星桥苏醒',moon:'月花绽放'})[stageKind],platforms:stagePlatforms.map(({stageId:_id,...p})=>p)};
+ l.hint+=' 中段拾取星芽后，奇迹路线会在眼前展开。';
+ l.mission+=` · 星芽触发${l.stageShift.label}`;
+ const span=p=>{if(p.mover)return l.movers.find(m=>m.id===p.mover)?.w||0;return l.platforms.find(s=>s.trail&&s.perch===p.perch)?.w||0;};
+ const jumps=l.trail.slice(1).map((p,i)=>({gap:Math.max(0,Math.abs(p.x-l.trail[i].x)-(span(p)+span(l.trail[i]))/2),rise:l.trail[i].y-p.y}));
+ l.balance={...l.balance,maxRise:Math.max(0,...jumps.map(p=>p.rise)),maxGap:Math.max(0,...jumps.map(p=>p.gap)),maxCenterGap:Math.max(0,...l.trail.slice(1).map((p,i)=>Math.abs(p.x-l.trail[i].x))),routeLandings:l.trail.length,pathDistance:l.trail.slice(1).reduce((n,p,i)=>n+Math.hypot(p.x-l.trail[i].x,p.y-l.trail[i].y),0)};
+ l.balance.ok=l.balance.maxRise<=(l.mode==='rabbit'?150:110)&&l.balance.maxGap<=(l.mode==='rabbit'?95:55);l.layoutVersion=8;
+}
+for(const l of [...TWIN_LEVELS,...RABBIT_LEVELS])expandRoute(l);
 export const levelsFor=mode=>mode==='rabbit'?RABBIT_LEVELS:TWIN_LEVELS;

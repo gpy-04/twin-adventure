@@ -8,7 +8,7 @@ try{
  await page.goto('http://localhost:5180/?debug');await page.waitForFunction(()=>!!window.__adventure&&window.__images.every(im=>im.complete&&im.naturalWidth));
  const results=await page.evaluate(async()=>{
   const {createRenderer}=await import(document.querySelector('script[type=module]').src.replace('game.js','render.js'));
-  const images=Object.fromEntries(window.__images.map(im=>[im.src.split('/').pop().replace('.png',''),im]));
+  const images=Object.fromEntries(window.__images.map(im=>[im.src.split('/').pop().replace(/\.(?:png|webp)$/,''),im]));
   const canvas=document.createElement('canvas');canvas.style.cssText='position:fixed;width:1440px;height:900px;visibility:hidden';document.body.append(canvas);
   const renderer=createRenderer(canvas,images),results=[];
   for(const [mode,index]of [['twins',1],['twins',10],['rabbit',6]]){

@@ -55,7 +55,7 @@ try{
       await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
       const g=window.__adventure.world;
       const {createRenderer}=await import(document.querySelector('script[type=module]').src.replace('game.js','render.js'));
-      const images=Object.fromEntries(window.__images.map(im=>[im.src.split('/').pop().replace('.png',''),im]));
+      const images=Object.fromEntries(window.__images.map(im=>[im.src.split('/').pop().replace(/\.(?:png|webp)$/,''),im]));
       const canvas=document.createElement('canvas');canvas.style.cssText=`position:fixed;width:${innerWidth}px;height:${innerHeight}px;left:0;top:0;visibility:hidden`;document.body.append(canvas);
       const renderer=createRenderer(canvas,images),ctx=canvas.getContext('2d');renderer.draw(g,0,0);
       const view=renderer.view,p=g.players[g.active],ratio=Math.min(2,devicePixelRatio||1);
@@ -70,7 +70,7 @@ try{
    }
    const mechanism=await page.evaluate(async()=>{
     const {createRenderer}=await import(document.querySelector('script[type=module]').src.replace('game.js','render.js'));
-    const images=Object.fromEntries(window.__images.map(im=>[im.src.split('/').pop().replace('.png',''),im]));
+    const images=Object.fromEntries(window.__images.map(im=>[im.src.split('/').pop().replace(/\.(?:png|webp)$/,''),im]));
     let g,s;for(let i=5;i<30;i++){window.__adventure.start('twins',i);window.__adventure.close();g=window.__adventure.world;s=g.level.platforms.find(p=>p.target);if(s)break;}
     const canvas=document.createElement('canvas');canvas.style.cssText='position:fixed;width:1440px;height:810px;visibility:hidden';document.body.append(canvas);
     const renderer=createRenderer(canvas,images),ctx=canvas.getContext('2d');renderer.draw(g,0,0);const v=renderer.view,r=Math.min(2,devicePixelRatio||1);

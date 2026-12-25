@@ -75,3 +75,11 @@ Kenney 页面公开说明其资源按 CC0 释出，但在把任一压缩包加�
 - 圆谷官方授权业务说明：https://tsuburaya-prod.com/business
 
 故事公开版据此采用原创、功能性角色设计：天天的快速光刃连射、夏夏的护盾救援、兔宝的小兔高跳与束缚技能；不使用官方角色名称、徽记、音效、台词或图像。上线前仍需为所有外部资源保留可核验的许可文件与来源。
+
+## 2026-12-25 新增动作与材质图集
+
+- 生图服务：用户指定的 Change2Pro 无限画布，https://canvas.change2pro.com/image。通过页面里已配置的模型出图，不在仓库保存密钥。
+- 参考图：项目自有 assets/boy-front.png、assets/girl-front.png、assets/tubao-front.png，以及同一项目中已有的两位原创故事英雄造型 assets/boy-hero-v1.png、assets/girl-hero-v1.png。人物图保留为家庭提供的私人参考素材；公开仓库是否应继续包含原始照片需家长决定，本次不改变其现有发布状态。
+- 结果：boy-adventure.webp、girl-adventure.webp、tubao-magical.webp、tubao-bunny.webp、boy-hero.webp、girl-hero.webp。每张是 4×2 透明姿势表，含待机、跑动循环、空中、施法、落地与惊吓跌倒姿势。仅加工后图集进入运行包，原始高分辨率生成稿留在本地下载目录。
+- 处理脚本：tools/process_character_sheets.py。它把生图工作台导出的浅色棋盘预览转为透明通道、统一人物脚底线与尺度，并清除邻格串入的离散块。脚本运行依赖 Pillow、NumPy 与 SciPy；它仅用于离线处理。Canvas 页面只读取压缩后的 WebP 图集，不引入这些 Python 包。
+- 使用约束：生成角色只由家长提供的自家孩子三视图作参考；场景、服饰和游戏设计为本项目原创。未把任何游戏截图、现成角色素材或第三方品牌美术放入图集。游戏碰撞和技能命中仍使用原坐标；法术光环、残影与落地光环由程序绘制。

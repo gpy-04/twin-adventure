@@ -7,7 +7,7 @@ for(const engine of [chromium,webkit]){
  try{
   const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,deviceScaleFactor:2}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.addInitScript(()=>{window.__runDraws=0;const draw=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...args){if(im?.naturalWidth===1920)window.__runDraws++;return draw.call(this,im,...args);};});
+  await page.addInitScript(()=>{window.__runDraws=0;const draw=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(im,...args){if(im?.naturalWidth===1280)window.__runDraws++;return draw.call(this,im,...args);};});
   await page.goto('http://localhost:5180/?debug');await page.waitForFunction(()=>window.__adventure);
   for(const [mode,type]of [['twins',0],['twins',1],['rabbit',2]]){
    await page.evaluate(({mode,type})=>{window.__adventure.start(mode,0);window.__adventure.close();window.__adventure.world.active=type===1?1:0;window.__runDraws=0;},{mode,type});

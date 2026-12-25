@@ -1,4 +1,4 @@
-import {W,H,FLOOR,levelsFor} from './levels.js?v=20261224-1';
+import {W,H,FLOOR,levelsFor} from './levels.js?v=20261225-5';
 export const HUMAN=66,RABBIT=30,HALF=15;
 const clone=x=>JSON.parse(JSON.stringify(x));
 export const heightOf=p=>p.form==='bunny'?RABBIT:HUMAN;
@@ -31,7 +31,7 @@ export function jump(g){if(g.status==='playing'&&!g.respawn)g.jumpBuffer=.14;}
 export function gateOpen(g,gate){return (gate.target&&g.lit.includes(gate.target))||(gate.latch&&g.latched.includes(gate.latch))||(gate.plate&&g.plateDown.includes(gate.plate));}
 export function powered(g,device){return (!device.target||g.lit.includes(device.target))&&(!device.requires||device.requires.every(id=>g.lit.includes(id)));}
 export function moverAt(m,time,g=null){const f=g&&!powered(g,m)?0:(1-Math.cos(time*m.speed))*0.5;return {...m,x:m.x+(m.axis==='x'?f*m.range:0),y:m.y-(m.axis==='y'?f*m.range:0)};}
-export function getSolids(g){const l=g.level;return [...l.floor,...l.platforms.filter(s=>!s.target||g.lit.includes(s.target)),...l.gates.filter(s=>!gateOpen(g,s)),...l.bridges.filter(s=>gateOpen(g,s)),...l.movers.map(m=>moverAt(m,g.time,g))];}
+export function getSolids(g){const l=g.level;return [...l.floor,...l.platforms.filter(s=>(!s.target||g.lit.includes(s.target))&&(!s.stageId||g.collected.includes(s.stageId))),...l.gates.filter(s=>!gateOpen(g,s)),...l.bridges.filter(s=>gateOpen(g,s)),...l.movers.map(m=>moverAt(m,g.time,g))];}
 export function skill(g){if(g.status!=='playing'||g.respawn>0)return false;const p=g.players[g.active];
  const lever=g.level.levers.find(v=>!v.auto&&!g.latched.includes(v.id)&&p.form==='human'&&p.ground&&Math.abs(p.x-v.x)<48&&Math.abs(p.y-v.y)<8);
  if(lever){g.latched.push(lever.id);g.dirty=true;emit(g,'lever',{x:lever.x,y:lever.y-35});return true;}
@@ -61,31 +61,33 @@ export function step(g,dt,input={}){
   const slippery=l.ice.some(s=>p.ground&&p.x>s.x&&p.x<s.x+s.w);const desired=dir*260;
   p.vx=slippery?p.vx+(desired-p.vx)*Math.min(1,dt*4):desired;if(dir)p.face=dir;
   if(p.ground)p.coyote=.10;else p.coyote=Math.max(0,p.coyote-dt);
-  if(i===g.active&&g.jumpBuffer>0&&p.coyote>0){p.vy=p.form==='bunny'?-855:-690;p.ground=false;p.coyote=0;p.ride=null;g.jumpBuffer=0;p.squash=-.12;g.dirty=true;emit(g,'jump',{x:p.x,y:p.y});}
+  if(i===g.active&&g.jumpBuffer>0&&p.coyote>0){p.vy=p.form==='bunny'?-855:-690;p.ground=false;p.coyote=0;p.ride=null;g.jumpBuffer=0;p.squash=-.18;g.dirty=true;emit(g,'jump',{x:p.x,y:p.y,form:p.form});}
   if(Math.abs(p.vx)>1)g.dirty=true;
   const oldX=p.x;p.x+=p.vx*dt;
   for(const c of g.crates){const cr={x:c.x-c.w/2,y:c.y-c.h,w:c.w,h:c.h};if(overlap(rectOf(p),cr)){
     const dx=p.x-oldX;let can=p.form==='human'&&dx!==0;const nr={...cr,x:cr.x+dx};if(solids.some(s=>overlap(nr,{...s,y:s.y+1,h:s.h-1}))||g.crates.some(o=>o!==c&&overlap(nr,{x:o.x-o.w/2,y:o.y-o.h,w:o.w,h:o.h})))can=false;
     if(can){c.x+=dx;g.dirty=true;emit(g,'push',{x:c.x,y:c.y});}if(dx>0)p.x=c.x-c.w/2-HALF;else if(dx<0)p.x=c.x+c.w/2+HALF;
   }}
-  for(const s of solids)if(overlap(rectOf(p),s)&&p.y>s.y+2&&p.y-ph<s.y+s.h-2){if(p.vx>0)p.x=s.x-HALF;else if(p.vx<0)p.x=s.x+s.w+HALF;}
+  // Adventure-route ledges are one-way landings: they never form invisible
+  // side walls or block a character who needs to pass underneath them.
+  for(const s of solids)if(!s.trail&&overlap(rectOf(p),s)&&p.y>s.y+2&&p.y-ph<s.y+s.h-2){if(p.vx>0)p.x=s.x-HALF;else if(p.vx<0)p.x=s.x+s.w+HALF;}
   p.x=Math.max(HALF,Math.min(W-HALF,p.x));const oy=p.y;
   let gravity=1800;for(const wind of l.winds)if((!wind.target||g.lit.includes(wind.target))&&overlap(rectOf(p),wind)&&p.vy<120)gravity=600;
   p.vy+=gravity*dt;p.y+=p.vy*dt;p.ground=false;p.ride=null;
   const landSolids=[...solids,...g.crates.map(c=>({x:c.x-c.w/2,y:c.y-c.h,w:c.w,h:c.h,crate:true}))];
   for(const s of landSolids)if(p.x+HALF>s.x+.5&&p.x-HALF<s.x+s.w-.5){
-   if(p.vy>=0&&oy<=s.y+1&&p.y>=s.y){const impact=p.vy;p.y=s.y;p.vy=0;p.ground=true;p.ride=s.id||null;if(impact>280){p.squash=.1;emit(g,'land',{x:p.x,y:p.y});}}
-   else if(p.vy<0&&oy-ph>=s.y+s.h-1&&p.y-ph<=s.y+s.h){p.y=s.y+s.h+ph;p.vy=0;}
+   if(p.vy>=0&&oy<=s.y+1&&p.y>=s.y){const impact=p.vy;p.y=s.y;p.vy=0;p.ground=true;p.ride=s.id||null;if(impact>180){p.squash=Math.min(.2,.1+impact/1800);emit(g,'land',{x:p.x,y:p.y,strength:Math.min(1,impact/850)});}}
+   else if(!s.trail&&p.vy<0&&oy-ph>=s.y+s.h-1&&p.y-ph<=s.y+s.h){p.y=s.y+s.h+ph;p.vy=0;}
   }
   for(const s of l.pools)if(!(s.freezeTarget&&g.lit.includes(s.freezeTarget))&&p.x+9>s.x&&p.x-9<s.x+s.w&&p.y>FLOOR-8&&p.y<FLOOR+30&&(g.mode==='rabbit'||s.type==='toxic'||(s.type==='fire'?0:1)!==p.type)){recover(g,p);return;}
   if(p.y>H+65){recover(g,p);return;}
-  if(i===g.active)for(const e of g.enemies){if(e.dead)continue;const top=e.y-31;if(Math.abs(p.x-e.x)<29&&p.y>top&&p.y-ph<e.y){if(p.vy>=0&&oy<=top+10){e.dead=true;p.y=top;p.vy=p.form==='bunny'?-490:-380;p.ground=false;g.dirty=true;emit(g,'impact',{x:e.x,y:top,element:p.type});}else if(!e.frozen){recover(g,p);return;}}}
-  if(i===g.active)for(const s of l.items)if(!g.collected.includes(s.id)&&Math.hypot(p.x-s.x,p.y-ph*.5-s.y)<35){if(s.type==='gem0'&&p.type!==0||s.type==='gem1'&&p.type!==1)continue;g.collected.push(s.id);g.dirty=true;emit(g,'collect',{x:s.x,y:s.y,item:s.type});}
+  if(i===g.active)for(const e of g.enemies){if(e.dead)continue;const top=e.y-31;if(Math.abs(p.x-e.x)<29&&p.y>top&&p.y-ph<e.y){if(p.vy>=0&&oy<=top+10){e.dead=true;p.y=top;p.vy=p.form==='bunny'?-490:-380;p.ground=false;g.dirty=true;emit(g,'stomp',{x:e.x,y:top,element:p.type});}else if(!e.frozen){recover(g,p);return;}}}
+  if(i===g.active)for(const s of l.items)if(!g.collected.includes(s.id)&&Math.hypot(p.x-s.x,p.y-ph*.5-s.y)<46){if(s.type==='gem0'&&p.type!==0||s.type==='gem1'&&p.type!==1)continue;g.collected.push(s.id);g.dirty=true;emit(g,'collect',{x:s.x,y:s.y,item:s.type});if(s.type==='starbud')emit(g,'wonder',{x:s.x,y:s.y,stage:l.stageShift?.kind});}
   for(const v of l.levers)if(v.auto&&!g.latched.includes(v.id)&&p.ground&&Math.abs(p.x-v.x)<36&&Math.abs(p.y-v.y)<6){g.latched.push(v.id);g.dirty=true;emit(g,'lever',{x:v.x,y:v.y-30});}
  }
  for(const s of g.shots){s.trail.unshift({x:s.x,y:s.y});s.trail.length=Math.min(11,s.trail.length);const ox=s.x,oy=s.y;s.x+=s.vx*dt;s.y+=s.vy*dt;s.life-=dt;
   for(const m of l.mirrors)if(!s.bounced&&Math.abs(s.y-m.y)<30&&Math.min(ox,s.x)-8<=m.x&&Math.max(ox,s.x)+8>=m.x){s.x=m.x;s.vx=0;s.vy=-650;s.bounced=true;emit(g,'impact',{x:s.x,y:s.y,element:s.element});}
-  for(const e of g.enemies)if(!e.dead&&s.life>0&&Math.abs(s.y-(e.y-20))<29&&Math.min(ox,s.x)-20<=e.x&&Math.max(ox,s.x)+20>=e.x){if(s.element===0)e.dead=true;else e.frozen=4;s.life=0;g.dirty=true;emit(g,'impact',{x:e.x,y:e.y-20,element:s.element});break;}
+  for(const e of g.enemies)if(!e.dead&&s.life>0&&Math.abs(s.y-(e.y-20))<29&&Math.min(ox,s.x)-20<=e.x&&Math.max(ox,s.x)+20>=e.x){if(s.element===0)e.dead=true;else e.frozen=4;s.life=0;g.dirty=true;emit(g,'enemyHit',{x:e.x,y:e.y-20,element:s.element,lethal:s.element===0});break;}
   if(s.life<=0)continue;
   for(const t of l.targets)if(!g.lit.includes(t.id)&&s.element===t.element&&(!t.bouncedOnly||s.bounced)&&(!t.requires||t.requires.every(id=>g.lit.includes(id)))){const crossed=Math.abs(s.y-t.y)<25&&Math.min(ox,s.x)-16<=t.x&&Math.max(ox,s.x)+16>=t.x||Math.abs(s.x-t.x)<25&&Math.min(oy,s.y)-16<=t.y&&Math.max(oy,s.y)+16>=t.y;
    if(crossed){g.lit.push(t.id);g.dirty=true;s.life=0;emit(g,'activate',{x:t.x,y:t.y,element:t.element});if(t.destination)emit(g,'activate',{x:t.destination.x,y:t.destination.y,element:t.element});break;}}
@@ -96,7 +98,7 @@ export function step(g,dt,input={}){
  // A safe snapshot restores the entire puzzle, never just one character.
  const stable=g.players.every(p=>p.ground&&!p.ride&&p.y<=FLOOR+1)&&g.crates.every(c=>Math.abs(c.vy)<1);
  if(stable)g.safe=snapshot(g);
- const hasKey=(!l.requiredKey||l.items.filter(s=>s.type==='key').every(s=>g.collected.includes(s.id)))&&(l.requiredTargets||[]).every(id=>g.lit.includes(id))&&(l.requiredLatches||[]).every(id=>g.latched.includes(id));
+ const hasKey=(!l.requiredKey||l.items.filter(s=>s.type==='key').every(s=>g.collected.includes(s.id)))&&(l.requiredItems||[]).every(id=>g.collected.includes(id))&&(l.requiredTargets||[]).every(id=>g.lit.includes(id))&&(l.requiredLatches||[]).every(id=>g.latched.includes(id));
  const allReady=g.players.every((p,i)=>{const d=l.doors[i];return p.ground&&Math.abs(p.x-d.x)<28&&Math.abs(p.y-d.y)<6&&(!d.target||g.lit.includes(d.target))&&hasKey;});
  if(allReady){g.status='complete';g.dirty=true;emit(g,'complete');}
 }

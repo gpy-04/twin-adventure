@@ -37,8 +37,8 @@
       "touch": false,
       "width": 2560,
       "height": 1080,
-      "zoom": 1.778,
-      "characterPixels": 117.3
+      "zoom": 1.333,
+      "characterPixels": 88
     },
     {
       "browser": "Chromium",
@@ -133,8 +133,8 @@
       "touch": false,
       "width": 2560,
       "height": 1080,
-      "zoom": 1.778,
-      "characterPixels": 117.3
+      "zoom": 1.333,
+      "characterPixels": 88
     },
     {
       "browser": "WebKit",

@@ -12,12 +12,12 @@ test('ordered creek devices cannot be activated backwards',()=>{
  shotAt(g,a);assert.ok(!g.lit.includes(a.id));shotAt(g,first);shotAt(g,a);assert.ok(g.lit.includes(a.id));
 });
 test('constellation requires both matching partners grounded for its full dwell time',()=>{
- const g=createWorld('twins',25),c=g.level.circuits[0];g.enemies=[];
+ const g=createWorld('twins',25),c=g.level.circuits[0];g.enemies=[];if(g.level.stageShift)g.collected.push(g.level.stageShift.id);
  Object.assign(g.players[0],c.anchors[0]);tick(g,50);assert.ok(!g.latched.includes(c.id));
  Object.assign(g.players[1],c.anchors[1]);tick(g,20);assert.ok(!g.latched.includes(c.id));tick(g,21);assert.ok(g.latched.includes(c.id));
 });
 test('rabbit footprint rejects human form and accepts grounded bunny form',()=>{
- const g=createWorld('rabbit',5),c=g.level.circuits[0];g.enemies=[];Object.assign(g.players[0],{x:c.anchors[0].x,y:c.anchors[0].y});tick(g,40);assert.ok(!g.latched.includes(c.id));skill(g);tick(g,30);assert.ok(g.latched.includes(c.id));
+ const g=createWorld('rabbit',5),c=g.level.circuits[0];g.enemies=[];if(g.level.stageShift)g.collected.push(g.level.stageShift.id);Object.assign(g.players[0],{x:c.anchors[0].x,y:c.anchors[0].y});tick(g,40);assert.ok(!g.latched.includes(c.id));skill(g);tick(g,30);assert.ok(g.latched.includes(c.id));
 });
 test('fire defeats, ice freezes temporarily, and defeated enemies persist in a save',()=>{
  for(const element of [0,1]){const g=createWorld('twins',2),e=g.enemies[0];e.speed=0;shotAt(g,{x:e.x,y:e.y-20,element});if(element===0){assert.ok(e.dead);assert.ok(restoreWorld(snapshot(g)).enemies[0].dead);}else{assert.ok(e.frozen>3.9);const x=e.x;e.speed=30;tick(g,60);assert.equal(e.x,x);tick(g,190);assert.ok(e.frozen===0);assert.notEqual(e.x,x);}}
@@ -45,10 +45,10 @@ test('ordinary water can be frozen for the partner, and powered lifts wait for t
 test('utility spells change traversal collision or power a real movement system',()=>{
  for(let i=5;i<30;i++){const g=createWorld('twins',i);for(const t of g.level.targets.filter(t=>t.utility)){
   assert.ok(['wind','lift','stair','bridge'].includes(t.effect),`level ${i+1}: ${t.id} has an in-world purpose`);
-  if(t.destination){const p=g.level.platforms.find(p=>p.target===t.id);assert.ok(p);assert.ok(!getSolids(g).includes(p));g.lit.push(t.id);assert.ok(getSolids(g).includes(p));g.lit.pop();}
+  if(t.destination){const p=g.level.platforms.find(p=>p.target===t.id);assert.ok(p);assert.ok(!getSolids(g).includes(p));g.lit.push(t.id);if(p.stageId){assert.ok(!getSolids(g).includes(p),'stage bridge must wait for the star sprout');g.collected.push(p.stageId);}assert.ok(getSolids(g).includes(p));g.lit.pop();if(p.stageId)g.collected.pop();}
  }}
 });
 test('finish landings provide space for the characters and keep distant ground exits close',()=>{
- for(let i=2;i<30;i++){const l=createWorld('twins',i).level,top=l.trail.at(-1);for(const d of l.doors){assert.ok(d.x>=40&&d.x<=1400);const s=[...l.platforms,...l.floor].find(s=>Math.abs(s.y-d.y)<1&&d.x-25>=s.x&&d.x+25<=s.x+s.w);assert.ok(s,`level ${i+1} door has 50px landing`);}if(l.finish==='far')assert.ok(Math.abs(l.doors[0].x-top.x)<=350);}
+ for(let i=2;i<30;i++){const l=createWorld('twins',i).level,top=l.trail.at(-1);for(const d of l.doors){assert.ok(d.x>=40&&d.x<=2520-40);const s=[...l.platforms,...l.floor].find(s=>Math.abs(s.y-d.y)<1&&d.x-25>=s.x&&d.x+25<=s.x+s.w);assert.ok(s,`level ${i+1} door has 50px landing`);}if(l.finish==='far')assert.ok(Math.abs(l.doors[0].x-top.x)<=350);}
  for(let i=10;i<15;i++){const l=createWorld('rabbit',i).level,d=l.doors[0];assert.ok(l.platforms.some(p=>p.y===d.y&&d.x-25>=p.x&&d.x+25<=p.x+p.w));assert.ok(Math.abs(d.x-l.levers.find(v=>v.id==='high').x)<90);}
 });

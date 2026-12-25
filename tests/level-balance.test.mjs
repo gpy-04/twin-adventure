@@ -19,3 +19,19 @@ test('chapters introduce mechanics in bands and routes are authored distinctly',
     for(let i=1;i<levels.length;i++)assert.ok(levels[i].balance.difficulty>=levels[i-1].balance.difficulty,`${mode}-${i+1} difficulty regressed`);
   }
 });
+
+test('all 45 stages now have a substantial multi-leg climbing route',()=>{
+  const twins=levelsFor('twins'),rabbit=levelsFor('rabbit');
+  for(const level of twins){
+    assert.ok(level.trail?.length,`${level.id} has no authored climb`);
+    assert.ok(level.balance.routeLandings>=13,`${level.id} has only ${level.balance.routeLandings} landings`);
+    assert.ok(level.balance.pathDistance>=1000,`${level.id} route is only ${Math.round(level.balance.pathDistance)}px`);
+    assert.ok(level.stageShift&&level.requiredItems.includes(level.stageShift.id),`${level.id} has no required mid-route reveal`);
+  }
+  for(const level of rabbit){
+    assert.ok(level.trail?.length,`${level.id} has no authored climb`);
+    assert.ok(level.balance.routeLandings>=17,`${level.id} has only ${level.balance.routeLandings} landings`);
+    assert.ok(level.balance.pathDistance>=800,`${level.id} route is only ${Math.round(level.balance.pathDistance)}px`);
+    assert.ok(level.stageShift&&level.requiredItems.includes(level.stageShift.id),`${level.id} has no required mid-route reveal`);
+  }
+});

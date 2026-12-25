@@ -11,6 +11,7 @@ for(const engine of [chromium,webkit]){
   await page.goto('http://localhost:5180/?debug');await page.waitForFunction(()=>!!window.__adventure);
   const assets=await page.evaluate(async()=>{
    const images={};await Promise.all(['boy','girl','tubao'].flatMap(n=>['rig','run'].map(async v=>{const im=new Image();im.src=`./assets/${n}-${v}.png`;await im.decode();images[n+'-'+v]=im;})));
+   await Promise.all(Object.entries({'character-boy':'boy-adventure','character-girl':'girl-adventure','character-tubao':'tubao-magical','character-rabbit':'tubao-bunny'}).map(async([key,file])=>{const im=new Image();im.src='./assets/'+file+'.webp';await im.decode();images[key]=im;}));
    const {drawCharacter}=await import('./render.js');
    const canvas=document.createElement('canvas');canvas.width=1100;canvas.height=760;
    const c=canvas.getContext('2d');c.fillStyle='#f2f2df';c.fillRect(0,0,1100,760);
@@ -24,9 +25,9 @@ for(const engine of [chromium,webkit]){
    window.__posePreview={images,drawCharacter};
    return {image:canvas.toDataURL(),widths:Object.values(images).map(im=>im.naturalWidth)};
   });
-  assert.deepEqual(assets.widths.sort((a,b)=>a-b),[1920,1920,1920,3520,3520,3520]);
+  assert.equal(assets.widths.filter(width=>width===1280).length,4);
   if(engine===chromium)await fs.writeFile('screenshots/character-animation-poses.png',Buffer.from(assets.image.split(',')[1],'base64'));
-  const name=engine.name();results.push(`${name}: three complete cutout atlases load and all action poses render`);
+  const name=engine.name();results.push(`${name}: four high-detail 4×2 pose atlases load and all action poses render`);
   await page.evaluate(()=>{window.__adventure.start('twins',1);window.__adventure.close();const g=window.__adventure.world;g.active=1;g.players[1].x=380;});
   await page.waitForFunction(()=>!!window.__adventure.world.death);
   const before=await page.evaluate(()=>{const g=window.__adventure.world;return {time:g.time,pos:g.players.map(p=>[p.x,p.y]),safe:JSON.stringify(g.safe),elapsed:g.death.elapsed};});

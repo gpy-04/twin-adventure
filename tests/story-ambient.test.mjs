@@ -69,6 +69,29 @@ try {
       await page.waitForTimeout(100);
       assert.equal(await page.evaluate(() => window.__storyMode.world.shots.at(-1).kind), hero);
     }
+    if (scenario.name === 'desktop') {
+      await page.locator('#story-back').click();
+      await page.locator('[data-mode="story"]').click();
+      await page.locator('[data-story-hero="boy"]').click();
+      await page.locator('#story-skip').click();
+      await page.waitForFunction(() => window.__storyMode.phase === 'play');
+      await page.evaluate(() => {const w=window.__storyMode.world;w.x=340;w.y=492;w.surfaceY=492;w.vx=0;w.vy=0;w.ground=true;});
+      await page.keyboard.down('KeyD');
+      await page.keyboard.press('Space');
+      await page.waitForTimeout(800);
+      await page.keyboard.up('KeyD');
+      const landing = await page.evaluate(() => ({x:window.__storyMode.world.x,y:window.__storyMode.world.y,surfaceY:window.__storyMode.world.surfaceY,ground:window.__storyMode.world.ground}));
+      assert.ok(landing.x >= 410 && landing.x <= 600, 'first jump should land on the first raised city platform: ' + JSON.stringify(landing));
+      assert.equal(landing.surfaceY, 410, 'first roof platform should be a real landing surface: ' + JSON.stringify(landing));
+      assert.equal(landing.ground, true, 'hero should regain ground control after the landing');
+      await page.keyboard.down('KeyD');
+      await page.waitForTimeout(300);
+      await page.keyboard.up('KeyD');
+      const rescue = await page.evaluate(() => ({count:window.__storyMode.world.rescue,crystals:window.__storyMode.world.crystalCount}));
+      assert.equal(rescue.count, 1, 'rescue should only register after reaching the raised platform');
+      assert.equal(rescue.crystals, 1, 'the platform route should expose its optional star crystal');
+      console.log('desktop story platform landing, rescue, and crystal route passed');
+    }
     assert.deepEqual(errors, [], scenario.name + ' story rendering should not throw');
     console.log(scenario.name + ' story-specific shots rendered for 天天、夏夏、兔宝');
     await context.close();

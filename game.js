@@ -1,7 +1,7 @@
-import {W,H,REGIONS,GARDENS,levelsFor} from './levels.js?v=20261224-1';
-import {createWorld,restoreWorld,snapshot,step,switchPartner,jump,skill,retry,heightOf,gateOpen} from './world.js?v=20261224-1';
-import {createRenderer} from './render.js?v=20261224-1';
-import {createStoryMode} from './story.js?v=20261224-1';
+import {W,H,REGIONS,GARDENS,levelsFor} from './levels.js?v=20261225-5';
+import {createWorld,restoreWorld,snapshot,step,switchPartner,jump,skill,retry,heightOf,gateOpen} from './world.js?v=20261225-5';
+import {createRenderer} from './render.js?v=20261225-5';
+import {createStoryMode} from './story.js?v=20261225-5';
 const $=id=>document.getElementById(id),KEY='twin-adventure-save-v2';
 function textIfChanged(id,value){const el=$(id);if(el.textContent!==value)el.textContent=value;}
 const empty=()=>({version:2,settings:{sound:false},modes:{twins:{completed:{},lastLevel:0,snapshot:null,savedAt:null},rabbit:{completed:{},lastLevel:0,snapshot:null,savedAt:null}}});
@@ -22,6 +22,7 @@ const keys=new Set(),pointers=new Map();
 const images={};for(const n of ['boy','girl','tubao'])for(const v of ['front','rig','run']){const im=new Image();im.src=`./assets/${n}-${v}.png`;images[n+'-'+v]=im;}
 for(const n of ['enemy-slime','enemy-beetle','enemy-bee','enemy-ghost','prop-rock','tex-mossy_rock','tex-forest_floor','tex-wood_planks','tex-rock_face']){const im=new Image();im.src=`./assets/${n}.png`;images[n]=im;}
 for(const n of ['chapter-forest','chapter-creek','chapter-workshop','chapter-cloud','chapter-crystal','chapter-sunset','chapter-garden','chapter-hollow','chapter-moon']){const im=new Image();im.src=`./assets/${n}.jpg`;images[n]=im;}
+for(const [key,file] of [['character-boy','boy-adventure'],['character-girl','girl-adventure'],['character-tubao','tubao-magical'],['character-rabbit','tubao-bunny']]){const im=new Image();im.src='./assets/'+file+'.webp';images[key]=im;}
 const renderer=createRenderer($('world'),images);
 let story=null;
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));storageOkay=true;return true;}catch{storageOkay=false;toast('没有保存成功：浏览器存储不可用，请先备份存档。');return false;}}
