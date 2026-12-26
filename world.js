@@ -1,18 +1,21 @@
-import {W,H,FLOOR,levelsFor} from './levels.js?v=20261225-5';
+import {W,H,FLOOR,levelsFor} from './levels.js?v=20261226-1';
+import {getHiddenLevelById,getHiddenLevelByIndex} from './secret-levels.js?v=20261226-1';
 export const HUMAN=66,RABBIT=30,HALF=15;
 const clone=x=>JSON.parse(JSON.stringify(x));
 export const heightOf=p=>p.form==='bunny'?RABBIT:HUMAN;
 const overlap=(a,b)=>a.x+a.w>b.x&&a.x<b.x+b.w&&a.y+a.h>b.y&&a.y<b.y+b.h;
 const rectOf=p=>({x:p.x-HALF,y:p.y-heightOf(p),w:HALF*2,h:heightOf(p)});
-export function createWorld(mode='twins',index=0){
- const l=levelsFor(mode)[index];if(!l)throw Error('关卡不存在');
+export function createWorld(mode='twins',index=0,overrideLevel=null){
+ const l=overrideLevel||getHiddenLevelByIndex(mode,index)||levelsFor(mode)[index];if(!l||l.mode!==mode||l.index!==index)throw Error('关卡不存在');
  const g={mode,index,level:l,players:l.spawns.map(p=>({...p,vx:0,vy:0,ground:true,coyote:.1,face:1,form:'human',cooldown:0,cast:0,squash:0,ride:null})),active:0,crates:clone(l.crates).map(c=>({...c,vy:0})),lit:[],latched:[],collected:[],plateDown:[],shots:[],events:[],time:0,status:'playing',respawn:0,jumpBuffer:0,recoveries:0,dirty:false};
  g.death=null;g.charges={};g.enemies=clone(l.enemies||[]).map(e=>({...e,dir:-1,frozen:0,dead:false}));g.safe=snapshot(g);return g;
 }
-export function snapshot(g){return {layoutVersion:g.level.layoutVersion,mode:g.mode,index:g.index,enemies:g.enemies.filter(e=>e.dead).map(e=>e.id),players:g.players.map(p=>({x:p.x,y:p.y,type:p.type,face:p.face,form:p.form,vx:0,vy:0,ground:true,coyote:.1,cooldown:0,cast:0,squash:0,ride:null})),active:g.active,crates:clone(g.crates),lit:[...g.lit],latched:[...g.latched],collected:[...g.collected],time:g.time,recoveries:g.recoveries};}
+export function snapshot(g){return {layoutVersion:g.level.layoutVersion,levelId:g.level.hiddenId?g.level.id:null,mode:g.mode,index:g.index,enemies:g.enemies.filter(e=>e.dead).map(e=>e.id),players:g.players.map(p=>({x:p.x,y:p.y,type:p.type,face:p.face,form:p.form,vx:0,vy:0,ground:true,coyote:.1,cooldown:0,cast:0,squash:0,ride:null})),active:g.active,crates:clone(g.crates),lit:[...g.lit],latched:[...g.latched],collected:[...g.collected],time:g.time,recoveries:g.recoveries};}
 export function restoreWorld(data){
  if(!data||!['twins','rabbit'].includes(data.mode)||!Number.isInteger(data.index))throw Error('存档格式错误');
- const g=createWorld(data.mode,data.index);
+ const hidden=data.levelId?getHiddenLevelById(data.levelId):getHiddenLevelByIndex(data.mode,data.index);
+ if(data.levelId&&(!hidden||hidden.mode!==data.mode||hidden.index!==data.index))throw Error('隐藏关存档无效');
+ const g=createWorld(data.mode,data.index,hidden);
  // A changed map restarts only the in-progress level; completed chapters remain in the UI save.
  if((data.layoutVersion||1)!==g.level.layoutVersion)return g;
  if(!Array.isArray(data.players)||data.players.length!==g.players.length)throw Error('存档角色错误');
@@ -72,8 +75,8 @@ export function step(g,dt,input={}){
   // side walls or block a character who needs to pass underneath them.
   for(const s of solids)if(!s.trail&&overlap(rectOf(p),s)&&p.y>s.y+2&&p.y-ph<s.y+s.h-2){if(p.vx>0)p.x=s.x-HALF;else if(p.vx<0)p.x=s.x+s.w+HALF;}
   p.x=Math.max(HALF,Math.min(W-HALF,p.x));const oy=p.y;
-  let gravity=1800;for(const wind of l.winds)if((!wind.target||g.lit.includes(wind.target))&&overlap(rectOf(p),wind)&&p.vy<120)gravity=600;
-  p.vy+=gravity*dt;p.y+=p.vy*dt;p.ground=false;p.ride=null;
+  let gravity=1800,lift=0;for(const wind of l.winds)if((!wind.target||g.lit.includes(wind.target))&&overlap(rectOf(p),wind)){gravity=Math.min(gravity,620);lift=Math.max(lift,wind.lift??1450);}
+  p.vy+=(gravity-lift)*dt;p.y+=p.vy*dt;p.ground=false;p.ride=null;
   const landSolids=[...solids,...g.crates.map(c=>({x:c.x-c.w/2,y:c.y-c.h,w:c.w,h:c.h,crate:true}))];
   for(const s of landSolids)if(p.x+HALF>s.x+.5&&p.x-HALF<s.x+s.w-.5){
    if(p.vy>=0&&oy<=s.y+1&&p.y>=s.y){const impact=p.vy;p.y=s.y;p.vy=0;p.ground=true;p.ride=s.id||null;if(impact>180){p.squash=Math.min(.2,.1+impact/1800);emit(g,'land',{x:p.x,y:p.y,strength:Math.min(1,impact/850)});}}

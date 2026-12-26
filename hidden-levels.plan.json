@@ -1,0 +1,73 @@
+{
+  "version": 2,
+  "status": "design-only",
+  "designRules": {
+    "entry": "主线附近的可选支路，入口由章节收集解锁；不进入不影响主线",
+    "return": "隐藏关重试回到入口检查点；完成可返回原模式章节选关",
+    "availableMechanics": ["fire-shot", "ice-shot", "switch-partner", "stomp-enemy", "pressure-plate", "crate", "lever", "gate", "bridge", "powered-lift", "wind-column", "element-target", "mirror-bounce", "water-freeze", "rabbit-form", "rabbit-tunnel", "rabbit-footprint-circuit"],
+    "newMechanicsForbiddenWithoutImplementation": ["grappling-hook", "wall-climb", "teleport", "time-rewind", "rope-swing"]
+  },
+  "unlock": {
+    "memoryStarSource": "A completed main level awards one star when all its non-key collectibles are collected; derive this from the existing completed[index].collected === total pair. Stars are earned once per main level.",
+    "twins": { "cumulativeThresholdsByLevelBand": [{"stars":6,"levels":[1,10]},{"stars":12,"levels":[1,20]},{"stars":18,"levels":[1,30]}], "gates": ["twins-secret-1", "twins-secret-2", "twins-secret-3"] },
+    "rabbit": { "cumulativeThresholdsByLevelBand": [{"stars":3,"levels":[1,5]},{"stars":6,"levels":[1,10]},{"stars":9,"levels":[1,15]}], "gates": ["rabbit-secret-1", "rabbit-secret-2", "rabbit-secret-3"] }
+  },
+  "optionalScore": { "kind": "stardust", "maxPerLevel": 3, "blocksMainCompletion": false, "reward": "secret-score-and-epilogue-variants" },
+  "levels": [
+    {
+      "id": "twins-secret-1", "mode": "twins", "title": "镜面树根", "unlocksAt": { "memoryStars": 6, "mainLevels": [1,10] }, "estimatedMinutes": 6, "return": "末端双人星门完成后回到森林入口选关；失败从树根检查点重来",
+      "stages": [
+        { "id": "reflection-grove", "name": "倒影林洞", "routePurpose": "开场分开两人；从低矮苔台下方地面接近树根镜台，教会玩家把元素弹打到镜子，而不是直接射门", "transitionTrigger": "两人分别用火/冰命中入口侧同一高度的镜面目标，各自点亮后，中央根拱门抬起；穿过根拱拾取星芽完成转场", "mechanisms": ["地面镜子把水平弹向上折射", "一处浅水池由夏夏冰冻成为共用安全路", "被点亮的木门需另一名伙伴从远侧拉杆固定"], "skillUse": { "天天": "融开火纹苔锁/给暖色镜台供能", "夏夏": "冻住浅水并用冰弹点亮冷色镜台", "cooperation": "用切换控制两侧镜台；伙伴留在压板上维持门" }, "optionalCollectible": "1枚星屑放在不影响主路的上层窄台，需要正确反射一次弹道" },
+        { "id": "mirror-canopy", "name": "镜面树冠", "routePurpose": "转场后上下交错的高架石台取代地面直走；两人从相反方向绕到树冠中心，组合元素门印后同抵出口", "transitionTrigger": "已开启根拱右侧的平台落点踏入树冠首台，地图边界以星芽位置为固定锚点", "mechanisms": ["高低交错落点形成折返", "末段分别用两种弹打中各自镜子并让反射弹点亮高位门印", "最后双人站在红蓝星座回路上短暂停留"], "skillUse": { "天天": "从低台向暖色镜台射火弹", "夏夏": "从悬台向冷色镜台射冰弹", "cooperation": "两人到齐后才能同时压亮星座，机关关闭时需从安全台重新跳接" }, "optionalCollectible": "2枚星屑：一枚在不规则回头路，另一枚靠近出口的高台；主线只要求门印和星座" }
+      ],
+      "exitCondition": "两种反射门印都亮且双人星座回路触发后，两人站到各自星门", "score": "最多3星屑；奖励镜纹称号"
+    },
+    {
+      "id": "twins-secret-2", "mode": "twins", "title": "云下旧灯塔", "unlocksAt": { "memoryStars": 12, "mainLevels": [1,20] }, "estimatedMinutes": 7, "return": "灯塔顶层出口结算后返回溪谷/云顶章节选关",
+      "stages": [
+        { "id": "wind-cistern", "name": "风洞蓄水层", "routePurpose": "先在近地面解决泵阀与压板，建立可控的升降台供能；短跳间穿过安全落点，不用长距离空跑", "transitionTrigger": "天天点亮锅炉目标、夏夏冷却轴承目标，双目标都亮后升降台升至中位；两人乘台到水帘平台拾取星芽", "mechanisms": ["火目标+冰目标共同供能 powered lift", "木箱落在重型压板固定进水门", "一处水池可冻结，提供可逆的上下路线"], "skillUse": { "天天": "点燃锅炉，让升降台获得供能", "夏夏": "冰弹冷却轴承，完成双元素供能", "cooperation": "一人推箱压板，另一人留在平台操作元素目标" }, "optionalCollectible": "2枚星屑分别在需主动下落和乘台中途跳出的侧台" },
+        { "id": "inverted-lighthouse", "name": "倒置灯塔", "routePurpose": "塔内有上升与回落两条线；用风场向上、升降台横移，再落回中层从反方向开启门，形成路线回环", "transitionTrigger": "站上水帘后方的高架木梁并触发星芽，镜头离开蓄水壁进入倒置塔灯室", "mechanisms": ["由已亮火炉供能的垂直升降台", "可用冰冻水面安全下降并回到侧平台", "末端两侧压力板需一人留守，另一人到达远端拉杆"], "skillUse": { "天天": "需要时补射火炉目标保持上行风场", "夏夏": "冰冻回落池并跨越绿色危险区旁的安全侧台", "cooperation": "切换回来接伙伴；压板与远端把手必须两侧配合" }, "optionalCollectible": "1枚星屑藏于塔内回落支路；不要放在门后或必经空中" }
+      ],
+      "exitCondition": "两人抵达塔顶星门；主线需要完成双元素供能和远端拉杆，不要求星屑", "score": "最多3星屑；奖励灯塔守护者徽章"
+    },
+    {
+      "id": "twins-secret-3", "mode": "twins", "title": "两颗星的回声", "unlocksAt": { "memoryStars": 18, "mainLevels": [1,30] }, "estimatedMinutes": 8, "return": "双人结尾动画后可重玩或回到回家星桥选关",
+      "stages": [
+        { "id": "dark-crystal-hall", "name": "暗晶回廊", "routePurpose": "地面、低晶柱与上层折光架组成纵向三线；先学安全地面镜反射，之后再决定由哪位伙伴走哪条线", "transitionTrigger": "两位伙伴分别击中高低镜台的冰火标靶，中央晶阶落下；走上晶阶拾取星芽进入星桥背面", "mechanisms": ["镜面只将水平弹折向上", "冰/火两道门印分层布置并需要对应角色", "可由冰弹凝出一块支线落脚平台"], "skillUse": { "天天": "射火弹折向高位暖晶目标", "夏夏": "射冰弹打冷晶目标并冻结支路水池", "cooperation": "交替在地面和上层切换伙伴，观察发射高度与镜子是否对齐" }, "optionalCollectible": "3枚星屑组成可选环线，收齐只加隐藏分，不打开主线出口" },
+        { "id": "backside-star-bridge", "name": "星桥背面", "routePurpose": "平台从镜面折返变为断裂星桥；先把火炉和冰锚点接通，再从桥背走到能看见另一位伙伴的位置", "transitionTrigger": "星芽后桥面从两侧向中间展开；玩家必须跨过一道显著的桥拱分界线", "mechanisms": ["两种元素分别点亮桥两端锚点", "一人压住桥头板，另一人走中段跳台触发灯", "末端 duet circuit 双人合奏触发最终出口"], "skillUse": { "天天": "点亮桥头火锚并打倒/冻结可选巡逻小怪（火为击败、冰为暂冻）", "夏夏": "点亮冷锚、冻结桥下水池作为失败回来的安全落点", "cooperation": "星座回路需要两位角色分别在红蓝锚点站稳" }, "optionalCollectible": "桥下安全水台和高位回头路各一枚星屑" }
+      ],
+      "exitCondition": "双人共鸣回路 latched 后，两位都抵达星门；星屑不是门锁", "score": "最多3星屑；改变家庭结尾的一句旁白"
+    },
+    {
+      "id": "rabbit-secret-1", "mode": "rabbit", "title": "兔脚印邮局", "unlocksAt": { "memoryStars": 3, "mainLevels": [1,5] }, "estimatedMinutes": 5, "return": "末端树洞邮门回兔宝秘密花园选关；失败回根下检查点",
+      "stages": [
+        { "id": "root-mail-tunnel", "name": "根下信道", "routePurpose": "人形把轻木箱移到压板给兔洞开门；兔形穿过矮洞，玩家可选择先绕行收集或先开锁", "transitionTrigger": "人形拉动近洞木把手、穿兔洞到窄路另一端并拾取星芽；木门之后打开旋转信箱屋", "mechanisms": ["木箱压板", "兔形专属低洞", "自动门与人形拉杆"], "skillUse": { "兔宝人形": "推木箱上压板，窄洞口不能强行进", "兔宝兔形": "钻洞穿门并跳上洞外第一台", "转换判断": "进入低洞前变兔，离开低洞到足够高的安全落脚点再变回人形" }, "optionalCollectible": "1枚星屑在较长但可回头的洞顶平台，需兔形连续跳跃" },
+        { "id": "rotating-mailhouse", "name": "旋转信箱屋", "routePurpose": "平台高低顺序与前段相反；推邮包到另一块压板后，兔形走上层枝杈，人形从旁路拉出口", "transitionTrigger": "变身后首个树枝台为地图边界；入口根道仍能在背景中逐渐远去", "mechanisms": ["第二只木箱需推到重型压板", "短兔洞连接上下两条线", "顶层脚印回路需要兔形落地站稳，随后人形把手开门"], "skillUse": { "兔宝人形": "只在开阔台面搬箱和操作把手", "兔宝兔形": "穿洞、连续跳、踩住兔脚印电路", "转换判断": "顶层脚印亮起后返回宽台变人形拉把手" }, "optionalCollectible": "两枚星屑位于上下分支；不要求一次拿完" }
+      ],
+      "exitCondition": "兔形触发顶层脚印回路并在人形状态拉动门把手后进入兔门", "score": "最多3星屑；奖励邮差兔贴纸"
+    },
+    {
+      "id": "rabbit-secret-2", "mode": "rabbit", "title": "月花失重园", "unlocksAt": { "memoryStars": 6, "mainLevels": [1,10] }, "estimatedMinutes": 6, "return": "出口叶门结算并回兔宝树洞工坊/花园章节；死亡重来从月花园入口",
+      "stages": [
+        { "id": "treehollow-porch", "name": "树洞门廊", "routePurpose": "暖色工坊侧由人形拉杆开门，箱子可当临时高差，路线先向右再折回上行", "transitionTrigger": "开门后乘现有垂直 mover 到达月花边缘，拾取星芽进入失重花圃", "mechanisms": ["人形把手门", "可选木箱踏步", "y 轴往复升降台"], "skillUse": { "兔宝人形": "拉门并通过拥挤区后再变兔", "兔宝兔形": "从升降台顶端起跳，节省一段回头路", "转换判断": "保留一个宽平台作为变身点和检查点" }, "optionalCollectible": "1枚星屑位于升降台下降时可跳取的内侧月花" },
+        { "id": "upside-down-moonflowers", "name": "倒悬月花圃", "routePurpose": "月花平台形成折返上行再安全回落，不靠新跳跃能力；玩家要利用兔形长跳与落点时机，避免一直横向冲刺", "transitionTrigger": "经过发光月花门框后切换成紫蓝星空；地面由树洞木纹变为浮岛石面", "mechanisms": ["现有 mover 作为移动花台", "一处水池形成可冻结的安全下落区", "终点前人形月杠杆在宽台上"], "skillUse": { "兔宝人形": "在宽台拉杆固定浮花平台", "兔宝兔形": "二段跳跨过错层落点并取高处星屑", "转换判断": "越过低洞前变兔，拉高处把手前先找宽台变人" }, "optionalCollectible": "两枚星屑在一高一低的支路；下落池只当安全落点，不计收集" }
+      ],
+      "exitCondition": "登上终点宽台变回人形拉杠杆，沿安全落点回到月花门", "score": "最多3星屑；奖励月花魔法边框"
+    },
+    {
+      "id": "rabbit-secret-3", "mode": "rabbit", "title": "野餐星球", "unlocksAt": { "memoryStars": 9, "mainLevels": [1,15] }, "estimatedMinutes": 7, "return": "触发野餐结尾后可重玩或回月光花园选关",
+      "stages": [
+        { "id": "moonpool-launch", "name": "月池起点", "routePurpose": "从水池两侧选路：人形先拉浮台门，兔形穿下层洞；池子让玩家理解冻结后是额外安全捷径，而非强制墙", "transitionTrigger": "用人形打开货门并用兔形踩过星星脚印，拾取星芽后进入漂浮菜园", "mechanisms": ["人形杠杆", "兔形洞口", "可由冰形态能力冻结的水池安全桥"], "skillUse": { "兔宝人形": "操作杠杆并选择是否回头收集", "兔宝兔形": "穿洞并从上层跳到星脚印", "转换判断": "洞内保持兔形；从洞口出来并站稳后可选择人形捷径" }, "optionalCollectible": "1枚星屑位于池边回环，与冰桥捷径路线不同" },
+        { "id": "star-tree-picnic", "name": "星树顶端野餐", "routePurpose": "树冠和花架路线交叉；玩家拿两处食物徽记（现有 carrot 视觉）后可走短路线，没有收满也可从安全落台走到结尾", "transitionTrigger": "过第二道月形树洞即显示远处星树桌布、纸灯和完整星空，形成明显终幕景别", "mechanisms": ["一组升降花台", "兔形脚印回路", "顶层人形把手开门"], "skillUse": { "兔宝人形": "拉树顶野餐篮旁的最终把手", "兔宝兔形": "高跳收集星晶/胡萝卜并点亮脚印回路", "转换判断": "先以兔形探索上层，再回宽平台变人形开启出口" }, "optionalCollectible": "两枚星屑围着野餐桌外缘放置，基础结束动画不要求收集" }
+      ],
+      "exitCondition": "脚印回路触发且人形拉开树顶野餐门；可选星屑只影响野餐结束的装饰/旁白", "score": "最多3星屑；满分解锁星树野餐合照边框"
+    }
+  ],
+  "implementationNotes": [
+    "区域转场以 starbud 现有 collect/wonder 事件为触发基线；如果要求玩家跨过真正地图边界，可将转场事件延后到星芽后第一个宽平台，不能依赖进入视口的瞬时位置。",
+    "该蓝图不依赖新增物理机制；stardust 在接入前需注册成可收集 item 类型并在 HUD 显示可选数，不能把任意无效类型塞入当前 items。",
+    "隐藏关要通过独立 ID 表注册，mode 仍用 twins/rabbit，避免放进现有普通关数组改变 30/15 关编号。",
+    "当前 challenge/exit 判定只支持完整收集 requiredItems/requiredTargets/requiredLatches 后走门；可选星屑必须不添加到 requiredItems。",
+    "各隐藏关的坐标、跳距、升降台能源、门与拉杆距离须用真实模拟调平；文档中的分钟数是目标体验时长，不是通过空走强行凑出。"
+  ]
+}

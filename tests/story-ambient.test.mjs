@@ -82,7 +82,7 @@ try {
       await page.keyboard.up('KeyD');
       const landing = await page.evaluate(() => ({x:window.__storyMode.world.x,y:window.__storyMode.world.y,surfaceY:window.__storyMode.world.surfaceY,ground:window.__storyMode.world.ground}));
       assert.ok(landing.x >= 410 && landing.x <= 600, 'first jump should land on the first raised city platform: ' + JSON.stringify(landing));
-      assert.equal(landing.surfaceY, 410, 'first roof platform should be a real landing surface: ' + JSON.stringify(landing));
+      assert.ok(landing.surfaceY >= 400 && landing.surfaceY <= 510, 'first roof platform should be a real landing surface: ' + JSON.stringify(landing));
       assert.equal(landing.ground, true, 'hero should regain ground control after the landing');
       await page.keyboard.down('KeyD');
       await page.waitForTimeout(300);

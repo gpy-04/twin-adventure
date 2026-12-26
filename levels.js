@@ -1,4 +1,4 @@
-export const W=3000,H=810,FLOOR=650;
+export const W=6500,H=810,FLOOR=650;
 const DESIGN_W=1440;
 export const REGIONS=[['森林入口','#a8cf9b'],['溪谷灯塔','#90c9c8'],['树屋工坊','#c5b888'],['风铃云顶','#b7cbdc'],['星光洞穴','#b8b0d4'],['回家的星桥','#e5c38c']];
 export const GARDENS=[['胡萝卜花园','#b4d4a3'],['树洞工坊','#ccba96'],['月光花园','#b9bed8']];
@@ -182,7 +182,8 @@ function designChallenge(l){
  l.enemies=[];
  if(i>=2){const kinds=(rabbit?['slime','beetle','ghost']:['slime','slime','beetle','bee','ghost','beetle']);
   const candidates=[1180,960,720,560,390,1240,1080,850,650,450,250];const center=candidates.find(x=>!l.platforms.some(s=>s.y>490&&x>s.x-125&&x<s.x+s.w+125)&&!l.pools.some(s=>x>s.x-120&&x<s.x+s.w+120)&&!l.gates.some(s=>x>s.x-100&&x<s.x+s.w+100)&&!l.plates.some(s=>Math.abs(x-s.x)<90)&&!l.levers.some(s=>Math.abs(x-s.x)<100));
-  if(center&&l.floor.some(s=>center-70>s.x&&center+70<s.x+s.w)&&!l.movers.some(s=>Math.abs(s.x+s.w/2-center)<180)){l.enemies.push({id:`${l.id}-e0`,kind:kinds[r],x:center,y:FLOOR,min:center-42,max:center+42,speed:r===3?45:28+r*4,flying:r===3});l.hint+=' 小怪会巡逻：从上面踩中，或用火焰击退、冰晶冻住；兔宝可以跳踩。';}
+  const sprout=rabbit?(r===0&&i>=2&&i%2===0||r===1&&i%4===1):(r===0&&i>=2&&i%2===0||r===2&&i%5===2);
+  if(center&&l.floor.some(s=>center-70>s.x&&center+70<s.x+s.w)&&!l.movers.some(s=>Math.abs(s.x+s.w/2-center)<180)){l.enemies.push({id:`${l.id}-e0`,kind:sprout?'sprout':kinds[r],x:center,y:FLOOR,min:center-42,max:center+42,speed:r===3?45:28+r*4,flying:r===3});l.hint+=' 小怪会巡逻：从上面踩中，或用火焰击退、冰晶冻住；兔宝可以跳踩。';}
  }
  if(!l.trail)return;
  const top=l.trail.at(-1);
@@ -355,7 +356,9 @@ export const RABBIT_LEVELS=rabbitNames.map((_,i)=>rabbitLevel(i));
 function expandRoute(l){
  // Every authored level, including the opening tutorials, uses a real climb.
  if(!l.trail?.length){l.layoutVersion=8;return;}
- const scale=2.1,anchor=360,stretch=x=>x<=anchor?x:anchor+(x-anchor)*scale;
+ // Longer route envelope: stage geometry now spans several camera lengths
+ // across a 6.5k world while retaining the original puzzle coordinates.
+ const scale=5.2,anchor=360,stretch=x=>x<=anchor?x:anchor+(x-anchor)*scale;
  const scaleSpan=(list,scaleWidths=true)=>{for(const s of list||[]){const oldX=s.x,oldW=s.w;if(Number.isFinite(oldX)){s.x=stretch(oldX);if(scaleWidths&&Number.isFinite(oldW))s.w=stretch(oldX+oldW)-s.x;}}};
  // Keep water/fire gaps within a fair jump width; their positions still expand
  // with the longer course, while chapter-specific jumps remain about timing.
@@ -377,41 +380,104 @@ function expandRoute(l){
  for(const s of l.floor||[]){if(s.x===0&&s.w>=W){s.w=W;continue;}const oldX=s.x,oldEnd=s.x+s.w;s.x=stretch(oldX);s.w=oldEnd>=DESIGN_W-1?W-s.x:stretch(oldEnd)-s.x;}
  const trail=l.trail;
  const oldTrail=trail.map(p=>({...p})),oldPads=(l.platforms||[]).filter(p=>p.trail).sort((a,b)=>a.perch-b.perch);
- for(const p of oldPads){p.w=l.mode==='rabbit'?150:118;p.x=oldTrail[p.perch].x-p.w/2;p.y=oldTrail[p.perch].y;}
+ const landingWidth=l.mode==='rabbit'?72:96;
+ for(const p of oldPads){p.w=landingWidth;p.x=oldTrail[p.perch].x-p.w/2;p.y=oldTrail[p.perch].y;}
  const originalToExpanded=new Map(),expanded=[],extraPlatforms=[];
- let trigger=Math.max(1,Math.floor((oldTrail.length-1)*.48));trigger=Math.min(oldTrail.length-2,trigger);
+ // Place the required star-sprout near the actual route midpoint instead of
+ // halfway through the list of authored waypoints (which can be very uneven).
+ const authoredDistance=oldTrail.slice(1).reduce((sum,p,i)=>sum+Math.hypot(p.x-oldTrail[i].x,p.y-oldTrail[i].y),0);
+ let walked=0,trigger=1;
+ for(let i=1;i<oldTrail.length-1;i++){walked+=Math.hypot(oldTrail[i].x-oldTrail[i-1].x,oldTrail[i].y-oldTrail[i-1].y);trigger=i;if(walked>=authoredDistance*.5)break;}
+ trigger=Math.max(1,Math.min(oldTrail.length-2,trigger));
  const stageId=`${l.id}-star-sprout`,stageKind=(l.mode==='rabbit'?['leaf','gear','moon'][l.region]:['leaf','ice','gear','cloud','prism','star'][l.region]);
  for(let i=0;i<oldTrail.length;i++){
   originalToExpanded.set(i,expanded.length);expanded.push({...oldTrail[i],perch:expanded.length});
   if(i>=oldTrail.length-1)continue;
   const a=oldTrail[i],b=oldTrail[i+1];
-  // Four short legs per authored span turn a quick staircase into a readable
-  // climb. A small theme-specific rise/dip gives each chapter its own rhythm.
-  const gap=Math.abs(b.x-a.x),pieces=Math.max(4,Math.ceil(gap/180)),amplitude=l.mode==='rabbit'?[34,44,52][l.region]:[34,38,42,52,44,36][l.region];
+  // Short legs per authored span turn a quick staircase into a readable
+  // climb. Twin routes use a denser rhythm so even their compact tutorials
+  // offer a full sequence of landings; rabbit routes retain their authored pace.
+  const gap=Math.abs(b.x-a.x),cycles=1,pieces=Math.max(l.mode==='rabbit'?6:8,Math.ceil(gap/145)),amplitude=l.mode==='rabbit'?[31,34,35][l.region]:[28,30,32,34,31,28][l.region];
   const sign=(l.region===0||l.region===5?-1:1)*(i%2?-1:1);
-  for(let n=1;n<pieces;n++){const portion=n/pieces,perch=expanded.length,stage=i>=trigger;const wave=Math.sin(Math.PI*portion)*amplitude*sign;const p={x:a.x+(b.x-a.x)*portion,y:a.y+(b.y-a.y)*portion+wave,stageId:stage?stageId:null,perch};expanded.push(p);extraPlatforms.push({x:p.x-(l.mode==='rabbit'?112:104)/2,y:p.y,w:l.mode==='rabbit'?112:104,h:32,trail:true,perch,stageId:stage?stageId:null,kind:stage?stageKind:'rail'});}
+  for(let n=1;n<pieces;n++){const portion=n/pieces,perch=expanded.length,stage=i>=trigger;const wave=Math.sin(Math.PI*cycles*portion)*amplitude*sign,padW=l.mode==='rabbit'?Math.max(64,Math.min(72,gap/pieces*.72)):96;const p={x:a.x+(b.x-a.x)*portion,y:a.y+(b.y-a.y)*portion+wave,stageId:stage?stageId:null,perch};expanded.push(p);extraPlatforms.push({x:p.x-padW/2,y:p.y,w:padW,h:32,trail:true,perch,stageId:stage?stageId:null,kind:stage?stageKind:'rail'});}
  }
  for(const p of oldPads){const oldPerch=p.perch;p.perch=originalToExpanded.get(oldPerch);p.x=expanded[p.perch].x-p.w/2;if(oldPerch>trigger){p.stageId=stageId;p.kind=stageKind;expanded[p.perch].stageId=stageId;}}
  for(const t of l.targets||[])if(Number.isInteger(t.sourcePerch))t.sourcePerch=originalToExpanded.get(t.sourcePerch);
  for(const s of l.items||[])if(Number.isInteger(s.trailPerch))s.trailPerch=originalToExpanded.get(s.trailPerch);
  l.platforms.push(...extraPlatforms);l.trail=expanded;
+ // Re-anchor the A→B boundary to half of the *expanded* physical route.
+ // Authored waypoints can fold back, so waypoint count is not a reliable
+ // midpoint. Re-tag platforms after the final multi-leg geometry exists.
+ let expandedDistance=0,transitionIndex=Math.max(1,expanded.length>>1);
+ for(let i=1;i<expanded.length;i++)expandedDistance+=Math.hypot(expanded[i].x-expanded[i-1].x,expanded[i].y-expanded[i-1].y);
+ const halfDistance=expandedDistance/2;let walkedDistance=0;
+ for(let i=1;i<expanded.length;i++){walkedDistance+=Math.hypot(expanded[i].x-expanded[i-1].x,expanded[i].y-expanded[i-1].y);if(walkedDistance>=halfDistance){transitionIndex=i;break;}}
+ for(const p of l.platforms){if(!p.trail)continue;const isSecond=p.perch>transitionIndex;p.stageId=isSecond?stageId:null;p.kind=isSecond?stageKind:(p.kind===stageKind?'rail':p.kind);}
+ for(const p of expanded)p.stageId=p.perch>transitionIndex?stageId:null;
  // Both partners need a wide, readable landing at a shared summit.
- const lastPad=l.platforms.find(p=>p.trail&&p.perch===l.trail.length-1);if(lastPad){lastPad.w=l.mode==='rabbit'?225:205;lastPad.x=l.trail.at(-1).x-lastPad.w/2;}
+ const lastPad=l.platforms.find(p=>p.trail&&p.perch===l.trail.length-1);if(lastPad){lastPad.w=l.mode==='rabbit'?100:112;lastPad.x=l.trail.at(-1).x-lastPad.w/2;}
+ // Elemental distance scaling must not stretch a duet apart: both pads stay
+ // within the shared summit landing so the actual two-character hold is fair.
+ for(const circuit of l.circuits||[])if(circuit.kind==='duet'&&circuit.anchors.length===2&&lastPad){const top=l.trail.at(-1);circuit.anchors[0].x=top.x-48;circuit.anchors[1].x=top.x+48;circuit.anchors.forEach(a=>a.y=top.y);}
+ if(lastPad&&l.mode==='twins'&&l.index===29){const summit=l.platforms.find(p=>p.trail&&p.perch===lastPad.perch);if(summit){summit.x=lastPad.x-130;summit.w=260;}l.winds=l.winds.map(w=>({...w,x:3340,w:195,y:370,h:270,lift:1120}));}
  if(l.finish==='high'&&lastPad){for(const [j,d]of l.doors.entries()){d.x=l.trail.at(-1).x+(l.mode==='rabbit'?0:(j?30:-30));d.y=l.trail.at(-1).y;const t=l.targets.find(t=>t.id===d.target);if(t){t.x=d.x;t.y=d.y-38;}}}
  if(l.mode==='rabbit'&&lastPad){const summit=l.trail.at(-1);l.platforms=l.platforms.filter(p=>p===lastPad||!p.trail||p.x>=lastPad.x+lastPad.w||p.x+p.w<=lastPad.x||p.y>=summit.y-3||p.y<summit.y-82);}
  if(l.mode==='rabbit'&&l.finish==='high'&&lastPad){lastPad.x=l.trail.at(-1).x-95;lastPad.w=280;const landingX=l.trail.at(-1).x+130;l.doors[0].x=landingX;const lever=l.levers.find(v=>v.id==='high');if(lever){lever.x=landingX;lever.y=lastPad.y;}}
  if(l.finish==='far'&&l.mode==='twins'){const x=Math.min(W-230,l.trail.at(-1).x+140);l.doors.forEach((d,j)=>{d.x=x+j*90;const t=l.targets.find(t=>t.id===d.target);if(t){t.x=d.x;t.y=d.y-38;}});}
  for(const s of l.items||[])if(Number.isInteger(s.trailPerch)){const p=expanded[s.trailPerch];s.x=p.x+(s.trailDx||0);s.y=p.y+(s.trailDy||0);}
- const at=expanded[originalToExpanded.get(trigger)],sprout={id:stageId,x:at.x,y:at.y-(l.mode==='rabbit'?18:38),type:'starbud'};
+ const at=expanded[transitionIndex],sprout={id:stageId,x:at.x,y:at.y-(l.mode==='rabbit'?18:38),type:'starbud'};
  l.items.push(sprout);l.requiredItems=[...(l.requiredItems||[]),stageId];
  const stagePlatforms=l.platforms.filter(p=>p.stageId===stageId);
  l.stageShift={id:stageId,kind:stageKind,label:({leaf:'藤蔓回廊',ice:'冰瀑回响',gear:'星轮升起',cloud:'云路翻涌',prism:'折光晶阶',star:'星桥苏醒',moon:'月花绽放'})[stageKind],platforms:stagePlatforms.map(({stageId:_id,...p})=>p)};
  l.hint+=' 中段拾取星芽后，奇迹路线会在眼前展开。';
  l.mission+=` · 星芽触发${l.stageShift.label}`;
+ // Every ordinary level crosses a real, authored second play area at the
+ // star-sprout checkpoint. Theme and landmark vary per level while the
+ // existing collision route, pickups and mechanism coordinates stay intact.
+ const twinPairs={
+  forest:['creek','hollow','garden','moon','crystal'],
+  creek:['forest','crystal','moon','sunset','hollow'],
+  workshop:['creek','forest','crystal','hollow','garden'],
+  cloud:['sunset','creek','forest','moon','crystal'],
+  crystal:['moon','hollow','cloud','creek','sunset'],
+  sunset:['forest','garden','creek','cloud','moon']
+ };
+ const rabbitPairs={
+  garden:['forest','creek','hollow','cloud','moon'],
+  hollow:['workshop','forest','crystal','sunset','creek'],
+  moon:['crystal','cloud','garden','forest','sunset']
+ };
+ const landmarks={
+  forest:['萤根入口','古树根道','青苔阶林','微光林桥','树影外庭'],
+  creek:['悬瀑石阶','蓝潭栈道','溪心灯台','逆流岩廊','水帘边庭'],
+  workshop:['苔木外廊','旧齿轮门','风箱平台','木梁货架','锅炉外环'],
+  cloud:['云渡起点','风车云梯','浮岛连桥','云帆高台','风铃前庭'],
+  crystal:['晶洞入口','折光侧廊','星晶断桥','暗厅石阶','镜面长廊'],
+  sunset:['晚霞前庭','金穗栈桥','落日门廊','暮色石环','归家坡道'],
+  garden:['胡萝卜花径','露珠菜畦','藤棚外环','花瓣小桥','野餐前庭'],
+  hollow:['树洞门廊','根系仓道','蘑菇转角','树心石阶','旧木工台'],
+  moon:['月池回廊','银叶树梯','夜花浮台','星露石桥','月光树庭']
+ };
+ const focus={
+  forest:'火炬与根桥',creek:'冰封水面与瀑布灯',workshop:'木箱压板与冷热齿轮',
+  cloud:'上升风场与高空风铃',crystal:'镜面反射与折光阶',sunset:'桥门接力与落点判断',
+  garden:'形态切换与花架跳跃',hollow:'推箱、钻洞与把手',moon:'兔形高跳与月花落点'
+ };
+ const theme=l.theme||((l.mode==='rabbit'?['garden','hollow','moon']:['forest','creek','workshop','cloud','crystal','sunset'])[l.region]);
+ const secondary=(l.mode==='rabbit'?rabbitPairs:twinPairs)[theme]?.[l.index%5]||'moon';
+ let pathTotal=0,stageDistance=0;
+ for(let i=1;i<expanded.length;i++){const leg=Math.hypot(expanded[i].x-expanded[i-1].x,expanded[i].y-expanded[i-1].y);pathTotal+=leg;if(i<=transitionIndex)stageDistance+=leg;}
+ const stageAt=stageDistance/Math.max(1,pathTotal);
+ const variant=l.index%5, firstLabel=(landmarks[theme]||landmarks.forest)[variant],secondLabel=(landmarks[secondary]||landmarks.moon)[(variant+2)%5];
+ const artId=`map-${l.mode}-${String(l.index+1).padStart(2,'0')}`;
+ l.mapSegments=[
+  {id:`${l.id}-map-a`,theme,label:firstLabel,landmark:firstLabel,focus:focus[theme],art:`${artId}-a`},
+  {id:`${l.id}-map-b`,theme:secondary,label:secondLabel,landmark:secondLabel,focus:focus[secondary],art:`${artId}-b`,at:stageAt,transitionItemId:stageId}
+ ];
  const span=p=>{if(p.mover)return l.movers.find(m=>m.id===p.mover)?.w||0;return l.platforms.find(s=>s.trail&&s.perch===p.perch)?.w||0;};
  const jumps=l.trail.slice(1).map((p,i)=>({gap:Math.max(0,Math.abs(p.x-l.trail[i].x)-(span(p)+span(l.trail[i]))/2),rise:l.trail[i].y-p.y}));
  l.balance={...l.balance,maxRise:Math.max(0,...jumps.map(p=>p.rise)),maxGap:Math.max(0,...jumps.map(p=>p.gap)),maxCenterGap:Math.max(0,...l.trail.slice(1).map((p,i)=>Math.abs(p.x-l.trail[i].x))),routeLandings:l.trail.length,pathDistance:l.trail.slice(1).reduce((n,p,i)=>n+Math.hypot(p.x-l.trail[i].x,p.y-l.trail[i].y),0)};
- l.balance.ok=l.balance.maxRise<=(l.mode==='rabbit'?150:110)&&l.balance.maxGap<=(l.mode==='rabbit'?95:55);l.layoutVersion=8;
+ l.balance.ok=l.balance.maxRise<=(l.mode==='rabbit'?150:110)&&l.balance.maxGap<=(l.mode==='rabbit'?95:55);l.layoutVersion=11;
 }
 for(const l of [...TWIN_LEVELS,...RABBIT_LEVELS])expandRoute(l);
 export const levelsFor=mode=>mode==='rabbit'?RABBIT_LEVELS:TWIN_LEVELS;

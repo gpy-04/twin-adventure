@@ -83,3 +83,10 @@ Kenney 页面公开说明其资源按 CC0 释出，但在把任一压缩包加�
 - 结果：boy-adventure.webp、girl-adventure.webp、tubao-magical.webp、tubao-bunny.webp、boy-hero.webp、girl-hero.webp。每张是 4×2 透明姿势表，含待机、跑动循环、空中、施法、落地与惊吓跌倒姿势。仅加工后图集进入运行包，原始高分辨率生成稿留在本地下载目录。
 - 处理脚本：tools/process_character_sheets.py。它把生图工作台导出的浅色棋盘预览转为透明通道、统一人物脚底线与尺度，并清除邻格串入的离散块。脚本运行依赖 Pillow、NumPy 与 SciPy；它仅用于离线处理。Canvas 页面只读取压缩后的 WebP 图集，不引入这些 Python 包。
 - 使用约束：生成角色只由家长提供的自家孩子三视图作参考；场景、服饰和游戏设计为本项目原创。未把任何游戏截图、现成角色素材或第三方品牌美术放入图集。游戏碰撞和技能命中仍使用原坐标；法术光环、残影与落地光环由程序绘制。
+
+
+## 2026-12-26 奇幻林地场景接入
+
+- `chapter-forest-1-single.webp` 至 `chapter-forest-5-single.webp` 是从家长指定的 Change2Pro 生成拼版中裁出的五张独立 2048×1152 林地场景；`chapter-creek-wonder.webp` 是溪谷瀑布场景。它们延续封面确定的深蓝、荧光植物与厚实平台的奇幻 2.5D 定调。
+- 运行时按世界关卡分段选择素材：森林章节的 1—5 关各使用一张独立林地，溪谷主题使用瀑布场景；其它章节继续使用各自章节插画。前景碰撞平台、机关和角色仍由 Canvas 依据关卡数据绘制，背景中的台阶不会参与碰撞。
+- `chapter-forest-1.png` 等拼版 PNG、非 single 的拼版 WebP 以及 review/source 图只作为本地审阅资料，不进入 `dist` 运行包；静态网站和单文件版只打包实际引用的独立场景。Service Worker 使用 `twin-adventure-v31` 预缓存这些独立场景。

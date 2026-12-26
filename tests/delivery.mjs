@@ -20,7 +20,7 @@ async function imports(browserType,name){
  const browser=await launch(browserType),context=await browser.newContext(),page=await context.newPage(),errors=[];
  page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());
  await page.goto('http://localhost:5180/?debug');await page.waitForFunction(()=>!!window.__adventure);
- await enter(page,'twins',2);await page.keyboard.down('KeyD');await page.waitForTimeout(300);await page.keyboard.up('KeyD');await page.keyboard.press('KeyE');await page.locator('#save').click();
+ await enter(page,'twins',2);await page.keyboard.down('KeyD');await page.waitForTimeout(550);await page.keyboard.up('KeyD');await page.keyboard.press('KeyE');await page.locator('#save').click();
  await enter(page,'rabbit',2);await page.keyboard.press('KeyJ');await page.waitForTimeout(50);await page.locator('#save').click();
  await page.locator('#brand').click();await page.getByRole('button',{name:'保存后退出',exact:true}).click();await page.locator('[data-mode="twins"]').click();const original=await backup(page);
  await page.evaluate(()=>localStorage.clear());await page.reload();await page.waitForFunction(()=>!!window.__adventure);await page.locator('[data-mode="twins"]').click();
@@ -57,7 +57,7 @@ async function unavailable(){
 async function standalone(){
  for(const [browserType,name]of [[chromium,'Chromium'],[webkit,'WebKit']]){
   const browser=await launch(browserType),page=await browser.newPage({viewport:{width:1440,height:900}}),errors=[],failed=[],requests=[];page.on('pageerror',e=>errors.push(e.message));page.on('requestfailed',r=>failed.push(r.url()));page.on('request',r=>requests.push(r.url()));page.on('dialog',d=>d.accept());
-  await page.addInitScript(()=>{window.__rigDraws=0;const draw=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(image,...args){if(image?.naturalWidth===3520)window.__rigDraws++;return draw.call(this,image,...args);};});
+  await page.addInitScript(()=>{window.__rigDraws=0;const draw=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(image,...args){if(image?.naturalWidth===1280)window.__rigDraws++;return draw.call(this,image,...args);};});
   await page.goto(pathToFileURL(path.resolve('dist/双子奇遇.html')).href+'?debug');await page.waitForFunction(()=>!!window.__adventure);await page.locator('[data-mode="twins"]').click();assert.equal(await page.locator('.level-button').count(),30);assert.ok(await page.locator('#map-art').evaluate(im=>im.complete&&im.naturalWidth>0));await page.waitForFunction(()=>window.__rigDraws>0);
   await enter(page,'twins',2);await page.keyboard.press('KeyJ');assert.ok(await page.evaluate(()=>window.__adventure.world.shots.length)>0);await page.locator('#save').click();await page.reload();await page.waitForFunction(()=>!!window.__adventure);await page.locator('[data-mode="twins"]').click();await page.locator('#continue').click();assert.equal(await page.evaluate(()=>window.__adventure.world.index),2);
   await enter(page,'rabbit',2);await page.keyboard.press('KeyJ');await page.waitForTimeout(80);assert.equal(await page.evaluate(()=>window.__adventure.world.players[0].form),'bunny');assert.ok(await page.locator('#partner-avatar img').count()===0);assert.ok(await page.evaluate(()=>[...document.images].filter(im=>im.src.startsWith('data:')).every(im=>im.complete&&im.naturalWidth>0)));

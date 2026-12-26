@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createWorld,step,skill,snapshot,restoreWorld,moverAt,getSolids} from '../world.js';
+import {W} from '../levels.js';
 const tick=(g,n=1)=>{for(let i=0;i<n;i++)step(g,1/60);};
 function shotAt(g,t,{element=t.element,bounced=false}={}){g.shots=[{x:t.x-30,y:t.y,vx:650,vy:0,element,bounced,life:1,trail:[]}];tick(g,2);}
 test('crystal summit rejects a direct shot but accepts a reflected shot',()=>{
@@ -49,6 +50,6 @@ test('utility spells change traversal collision or power a real movement system'
  }}
 });
 test('finish landings provide space for the characters and keep distant ground exits close',()=>{
- for(let i=2;i<30;i++){const l=createWorld('twins',i).level,top=l.trail.at(-1);for(const d of l.doors){assert.ok(d.x>=40&&d.x<=2520-40);const s=[...l.platforms,...l.floor].find(s=>Math.abs(s.y-d.y)<1&&d.x-25>=s.x&&d.x+25<=s.x+s.w);assert.ok(s,`level ${i+1} door has 50px landing`);}if(l.finish==='far')assert.ok(Math.abs(l.doors[0].x-top.x)<=350);}
+ for(let i=2;i<30;i++){const l=createWorld('twins',i).level,top=l.trail.at(-1);for(const d of l.doors){assert.ok(d.x>=40&&d.x<=W-40);const s=[...l.platforms,...l.floor].find(s=>Math.abs(s.y-d.y)<1&&d.x-25>=s.x&&d.x+25<=s.x+s.w);assert.ok(s,`level ${i+1} door has 50px landing`);}if(l.finish==='far')assert.ok(Math.abs(l.doors[0].x-top.x)<=350);}
  for(let i=10;i<15;i++){const l=createWorld('rabbit',i).level,d=l.doors[0];assert.ok(l.platforms.some(p=>p.y===d.y&&d.x-25>=p.x&&d.x+25<=p.x+p.w));assert.ok(Math.abs(d.x-l.levers.find(v=>v.id==='high').x)<90);}
 });
